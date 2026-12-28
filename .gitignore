@@ -20,6 +20,7 @@ coverage/
 
 # Claude Code 로컬 설정
 .claude/settings.local.json
+CLAUDE.local.md
 
 # OS
 .DS_Store
