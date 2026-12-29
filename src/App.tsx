@@ -1,23 +1,14 @@
-import { Dumbbell } from 'lucide-react'
 import { Link, Route, Routes } from 'react-router'
+import ImportPage from './features/import/ImportPage.tsx'
 
 function App() {
   return (
-    <main className="mx-auto max-w-screen-sm p-4">
+    <main className="mx-auto max-w-screen-sm px-4 pt-5 pb-16">
       <Routes>
-        <Route index element={<Home />} />
+        <Route index element={<ImportPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </main>
-  )
-}
-
-function Home() {
-  return (
-    <h1 className="flex items-center gap-2 text-2xl font-bold">
-      <Dumbbell aria-hidden />
-      FitBridge
-    </h1>
   )
 }
 

@@ -3,3 +3,29 @@
 :root {
   color-scheme: light dark;
 }
+
+/* 역도 원판의 색으로 줄의 상태를 구분한다. */
+@theme {
+  --color-floor: light-dark(#edf0f3, #19212a);
+  --color-paper: light-dark(#ffffff, #232d38);
+  --color-ink: light-dark(#17212c, #eef2f6);
+  --color-muted: light-dark(#55626f, #a9b5c1);
+  --color-line: light-dark(#cfd6dd, #3d4a58);
+  --color-action: light-dark(#1b4fa8, #3a6fd0);
+  --color-plate-blue: light-dark(#1b4fa8, #6c9cf0);
+  --color-plate-yellow: light-dark(#eeb20a, #f3c33a);
+  --color-plate-red: light-dark(#c4302b, #f0726c);
+  --color-plate-gray: light-dark(#98a4b0, #738191);
+}
+
+body {
+  background: var(--color-floor);
+  color: var(--color-ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-plate-blue);
+  outline-offset: 2px;
+}
