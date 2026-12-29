@@ -2,7 +2,7 @@
 
 휴대폰 메모장에 적은 운동 기록을 붙여넣으면, 애매한 표기만 확인하고 주간 운동 통계를 보여주는 웹서비스 **FitBridge**의 프론트엔드입니다.
 
-> **현재 상태: Vite 뼈대까지 완료, 기능 구현 전.** 지금은 서비스 이름만 보이는 첫 화면이 있습니다. 기술 스택과 배포 구성은 확정했고, 사용자 흐름과 개발 단계는 계획이라 개발하면서 바뀔 수 있습니다.
+> **현재 상태: 기술 스택과 개발 환경 구성 완료, 기능 구현 전.** 지금은 서비스 이름만 보이는 첫 화면이 있습니다. 사용자 흐름과 개발 단계는 계획이라 개발하면서 바뀔 수 있습니다.
 
 - 백엔드 저장소: [FitBridge_BE](https://github.com/yongseong123/FitBridge_BE)
 
@@ -16,31 +16,30 @@
 
 ## 기술 스택
 
-2026-12-29에 백엔드와 함께 확정했습니다. 선정 기준은 [FitBridge_BE의 기술 스택](https://github.com/yongseong123/FitBridge_BE#기술-스택)에 있습니다.
+2026-12-29에 백엔드와 함께 확정했습니다. 모두 무료로 쓸 수 있습니다. 백엔드 스택은 [FitBridge_BE](https://github.com/yongseong123/FitBridge_BE#기술-스택)에 있습니다.
 
-| 영역 | 기술 | 도입 시점 |
+| 영역 | 기술 | 상태 |
 |---|---|---|
 | 화면 | React 19, TypeScript 7 | 적용됨 |
 | 빌드 | Vite 8 | 적용됨 |
-| 테스트 | Vitest, Testing Library | 적용됨 |
+| 스타일·아이콘 | Tailwind CSS 4, clsx, tailwind-merge, lucide-react | 적용됨 |
+| 화면 이동 | React Router 8 | 적용됨 |
+| 서버 데이터 | TanStack Query 5 | 적용됨 |
+| API 코드 생성 | Orval (백엔드의 OpenAPI 문서로 타입과 호출 코드 생성) | 설정됨, 생성은 A단계 |
+| 테스트 | Vitest, Testing Library, MSW | 적용됨 |
 | 코드 검사 | Oxlint | 적용됨 |
-| CI/CD | GitHub Actions | CI 적용됨, 배포는 1차 배포 |
-| 스타일 | Tailwind CSS 4 | A단계 |
-| 화면 이동 | React Router 8 | A단계 |
-| 서버 데이터 | TanStack Query 5 | A단계 |
-| API 타입·호출 코드 | Orval (백엔드 OpenAPI 문서에서 생성) | A단계 |
-| 테스트용 API 응답 | MSW | A단계 |
+| CI | GitHub Actions | 적용됨 |
+| 차트 | Recharts | 설치됨, 화면은 B단계 |
 | 브라우저 테스트 | Playwright | 1차 배포 |
-| 배포 | AWS S3, CloudFront | 1차 배포 |
-| 차트 | Chart.js, react-chartjs-2 | B단계 |
+| 배포 | Vercel | 1차 배포 |
 | 설치형 앱·공유 받기 | vite-plugin-pwa | C단계 |
 
 전역 상태 관리 라이브러리와 폼 라이브러리는 필요하다는 근거가 생기기 전에는 넣지 않습니다.
 
 ## 배포 구성 (계획)
 
-- 빌드 결과를 S3에 올리고 CloudFront로 제공합니다. `main`에 푸시하면 GitHub Actions가 배포합니다.
-- CloudFront가 `/api/*` 요청을 백엔드로 전달합니다. 화면과 API가 같은 도메인이므로 API 주소는 `/api/...`처럼 상대 경로로 호출합니다.
+- 저장소를 Vercel에 연결해, `main`에 푸시하면 자동으로 배포합니다.
+- `/api/*` 요청은 `vercel.json` 설정으로 백엔드에 전달합니다. 화면과 API가 같은 도메인이므로 API 주소는 `/api/...`처럼 상대 경로로 호출합니다.
 - 전체 구성도와 배포 순서는 [FitBridge_BE의 배포 구성](https://github.com/yongseong123/FitBridge_BE#배포-구성-계획)에 있습니다.
 
 ## 개발 명령
@@ -54,6 +53,9 @@ Node.js 26을 기준으로 합니다.
 | 검사 | `npm run lint` |
 | 테스트 | `npm test` |
 | 빌드 | `npm run build` |
+| API 코드 생성 | `npm run api:generate` (백엔드를 로컬에서 실행한 상태) |
+
+개발 서버는 `/api` 요청을 `http://localhost:8080`의 백엔드로 전달합니다.
 
 ## 디렉토리 구조
 
@@ -63,11 +65,12 @@ FitBridge_FE/
 ├─ CLAUDE.md            Claude Code 작업 지침
 ├─ public/              정적 파일
 └─ src/
-   ├─ api/              백엔드 API 호출 (Orval이 생성한 타입과 코드 포함)
+   ├─ api/              백엔드 API 호출 (공통 fetch 함수, Orval이 만든 타입과 호출 코드)
    ├─ components/       여러 화면에서 함께 쓰는 UI
    ├─ features/
    │  ├─ import/        메모 붙여넣기, 원문 대조, 모호한 표기 확인
    │  └─ report/        주간 통계
+   ├─ test/             테스트 공통 설정과 모의 서버
    └─ types/            여러 화면에서 함께 쓰는 타입
 ```
 
@@ -80,7 +83,8 @@ FitBridge_FE/
 
 ## 개발 단계
 
+- [x] **준비** — 저장소, 기술 스택, 라이브러리 설정, 자동 테스트
 - [ ] **A. 변환 시제품** — 모바일 붙여넣기, 원문 대비 변환 결과, 모호한 형식 일괄 선택, 확인된 주간 합계
-- [ ] **B. 첫 사용자용 버전** — TXT·MD 파일, 승인 저장, 기존 기록과 비교, 주간·월간 통계, CSV 내보내기
+- [ ] **B. 첫 사용자용 버전** — Google 로그인, TXT·MD 파일, 승인 저장, 기존 기록과 비교, 주간·월간 통계, CSV 내보내기
 - [ ] **C. 편의 기능** — Android 공유, iPhone 단축어, 수요가 확인된 외부 형식
 - [ ] **D. 확장 후보** — 상세 통계, 결산 이미지, OCR, 선택적 AI 보조

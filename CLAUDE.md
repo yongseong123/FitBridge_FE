@@ -45,8 +45,12 @@ npm run build   # 타입 오류는 여기서 잡힌다. Vitest는 타입을 검�
 
 - TypeScript 7에는 기존 컴파일러 API(`ts.createProgram`)와 `tsserver`가 없다. typescript-eslint나 ts-morph처럼 여기에 의존하는 도구는 TypeScript 7 지원을 확인하기 전에 추가하지 않는다. 린트는 Oxlint로 한다.
 - `erasableSyntaxOnly` 때문에 `enum`은 빌드에서 실패한다. 문자열 유니온 타입을 쓴다.
-- `test`, `expect`는 `vitest`에서 직접 가져온다. 화면 정리는 `src/test-setup.ts`가 하므로 테스트마다 `cleanup`을 넣지 않는다.
+- `test`, `expect`는 `vitest`에서 직접 가져온다. 화면 정리는 `src/test/setup.ts`가 하므로 테스트마다 `cleanup`을 넣지 않는다.
+- 테스트에서 API 응답은 `src/test/server.ts`의 `server.use(...)`로 정한다. 정하지 않은 요청은 실패한다. MSW 3이라 인터넷의 `onUnhandledRequest` 대신 `onUnhandledFrame`을 쓴다.
 - jest-dom이 없다. `toBeInTheDocument()` 대신 `expect(screen.getByRole(...)).toBeDefined()`를 쓴다.
+- `src/api/generated/`는 `npm run api:generate`가 만든다. 직접 고치지 않는다. 백엔드 API가 바뀌면 다시 만들어 함께 커밋한다.
+- 생성된 훅을 쓰고, 화면에서 `fetch`를 직접 부르지 않는다. 오류는 `ApiError`의 `status`와 `code`로 구분한다.
+- Tailwind CSS 4는 `tailwind.config.js`가 없다. 색이나 간격은 `src/index.css`의 `@theme`에 추가한다. 겹칠 수 있는 클래스는 `cn`으로 합친다.
 - 빈 폴더에 첫 파일을 넣을 때 그 폴더의 `.gitkeep`을 지운다.
 
 ## 커밋과 CI
