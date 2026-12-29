@@ -59,7 +59,7 @@ Node.js 26을 기준으로 합니다.
 
 ```text
 FitBridge_FE/
-├─ .claude/             Claude Code 공유 설정 (작업 종료 시 자동 검사, .env 읽기 차단)
+├─ .claude/             Claude Code 공유 설정 (작업 종료 시 자동 검사, .env 읽기 차단, 에이전트 역할과 작업 순서)
 ├─ CLAUDE.md            Claude Code 작업 지침
 ├─ public/              정적 파일
 └─ src/
