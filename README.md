@@ -2,7 +2,7 @@
 
 휴대폰 메모장에 적은 운동 기록을 붙여넣으면, 애매한 표기만 확인하고 주간 운동 통계를 보여주는 웹서비스 **FitBridge**의 프론트엔드입니다.
 
-> **현재 상태: Vite 뼈대까지 완료, 기능 구현 전.** 지금은 서비스 이름만 보이는 첫 화면이 있습니다. 아래 사용자 흐름과 개발 단계는 계획이며, 개발하면서 바뀔 수 있습니다.
+> **현재 상태: Vite 뼈대까지 완료, 기능 구현 전.** 지금은 서비스 이름만 보이는 첫 화면이 있습니다. 기술 스택과 배포 구성은 확정했고, 사용자 흐름과 개발 단계는 계획이라 개발하면서 바뀔 수 있습니다.
 
 - 백엔드 저장소: [FitBridge_BE](https://github.com/yongseong123/FitBridge_BE)
 
@@ -16,13 +16,32 @@
 
 ## 기술 스택
 
-| 영역 | 기술 |
-|---|---|
-| 화면 | React, TypeScript |
-| 빌드 | Vite |
-| 테스트 | Vitest, Testing Library |
-| 코드 검사 | Oxlint |
-| 차트 | Chart.js (필요할 때 추가) |
+2026-12-29에 백엔드와 함께 확정했습니다. 선정 기준은 [FitBridge_BE의 기술 스택](https://github.com/yongseong123/FitBridge_BE#기술-스택)에 있습니다.
+
+| 영역 | 기술 | 도입 시점 |
+|---|---|---|
+| 화면 | React 19, TypeScript 7 | 적용됨 |
+| 빌드 | Vite 8 | 적용됨 |
+| 테스트 | Vitest, Testing Library | 적용됨 |
+| 코드 검사 | Oxlint | 적용됨 |
+| CI/CD | GitHub Actions | CI 적용됨, 배포는 1차 배포 |
+| 스타일 | Tailwind CSS 4 | A단계 |
+| 화면 이동 | React Router 8 | A단계 |
+| 서버 데이터 | TanStack Query 5 | A단계 |
+| API 타입·호출 코드 | Orval (백엔드 OpenAPI 문서에서 생성) | A단계 |
+| 테스트용 API 응답 | MSW | A단계 |
+| 브라우저 테스트 | Playwright | 1차 배포 |
+| 배포 | AWS S3, CloudFront | 1차 배포 |
+| 차트 | Chart.js, react-chartjs-2 | B단계 |
+| 설치형 앱·공유 받기 | vite-plugin-pwa | C단계 |
+
+전역 상태 관리 라이브러리와 폼 라이브러리는 필요하다는 근거가 생기기 전에는 넣지 않습니다.
+
+## 배포 구성 (계획)
+
+- 빌드 결과를 S3에 올리고 CloudFront로 제공합니다. `main`에 푸시하면 GitHub Actions가 배포합니다.
+- CloudFront가 `/api/*` 요청을 백엔드로 전달합니다. 화면과 API가 같은 도메인이므로 API 주소는 `/api/...`처럼 상대 경로로 호출합니다.
+- 전체 구성도와 배포 순서는 [FitBridge_BE의 배포 구성](https://github.com/yongseong123/FitBridge_BE#배포-구성-계획)에 있습니다.
 
 ## 개발 명령
 
@@ -44,12 +63,12 @@ FitBridge_FE/
 ├─ CLAUDE.md            Claude Code 작업 지침
 ├─ public/              정적 파일
 └─ src/
-   ├─ api/              백엔드 API 호출
+   ├─ api/              백엔드 API 호출 (Orval이 생성한 타입과 코드 포함)
    ├─ components/       여러 화면에서 함께 쓰는 UI
    ├─ features/
    │  ├─ import/        메모 붙여넣기, 원문 대조, 모호한 표기 확인
    │  └─ report/        주간 통계
-   └─ types/            API 요청·응답 타입
+   └─ types/            여러 화면에서 함께 쓰는 타입
 ```
 
 ## 사용자 흐름
