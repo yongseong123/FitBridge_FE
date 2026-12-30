@@ -15,7 +15,7 @@ type Props = {
 export default function Plate({ tone, engraved = false, className }: Props) {
   const id = useId()
   return (
-    <svg aria-hidden viewBox="0 0 200 200" className={cn('block w-full', className)}>
+    <svg aria-hidden viewBox="0 0 200 200" className={cn('block w-full overflow-visible', className)}>
       <circle cx="100" cy="100" r="100" className={FILL[tone]} />
       <g fill="none" stroke="#000" strokeOpacity="0.2">
         <circle cx="100" cy="100" r="94" strokeWidth="1.5" />
