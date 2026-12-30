@@ -1,12 +1,12 @@
 import type { BodyPartTotal, PeriodTotal, ReportResponse } from '../../api/generated/model/index.ts'
 import { cn } from '../../components/cn.ts'
-import { formatPeriod } from '../../components/date.ts'
+import { formatMonth, formatPeriod } from '../../components/date.ts'
 import PlateMonth from '../../components/PlateMonth.tsx'
 import PlateRow from '../../components/PlateRow.tsx'
 import BarList from './BarList.tsx'
 import ChartSection from './ChartSection.tsx'
 import CumulativeChart from './CumulativeChart.tsx'
-import { type Metric, METRICS } from './metrics.ts'
+import { type Metric, metricOf } from './metrics.ts'
 import RepRanges from './RepRanges.tsx'
 import TopWeights from './TopWeights.tsx'
 import TrendColumns from './TrendColumns.tsx'
@@ -101,10 +101,6 @@ export function MonthCharts({ report, metric }: Props) {
   )
 }
 
-function metricOf(metric: Metric) {
-  return METRICS.find(({ value }) => value === metric) ?? METRICS[0]
-}
-
 function dayValues(report: ReportResponse, metric: Metric) {
   return report.days.map((day) => ({ date: day.date, value: day[metric] }))
 }
@@ -114,7 +110,7 @@ function Trend({ report, metric, title, period }: Props & { title: string; perio
   const tick = ({ start }: PeriodTotal) =>
     period === 'month' ? `${Number(start.slice(5, 7))}월` : `${Number(start.slice(5, 7))}/${Number(start.slice(8))}`
   const name = ({ start, end }: PeriodTotal) =>
-    period === 'month' ? `${start.slice(0, 4)}년 ${Number(start.slice(5, 7))}월` : formatPeriod(start, end)
+    period === 'month' ? formatMonth(start) : formatPeriod(start, end)
   return (
     <ChartSection title={`${title} ${label}`}>
       <TrendColumns

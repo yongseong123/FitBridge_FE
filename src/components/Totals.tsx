@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { cn } from '../../components/cn.ts'
+import { cn } from './cn.ts'
 import { exclusionNotes, type Summary } from './exclusions.ts'
 
 type Props = Summary & {

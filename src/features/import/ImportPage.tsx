@@ -7,7 +7,6 @@ import { cn } from '../../components/cn.ts'
 import { titleClass } from '../../components/layout.ts'
 import Notice from '../../components/Notice.tsx'
 import { useSession } from '../account/useSession.ts'
-import WeeklyTotals from '../report/WeeklyTotals.tsx'
 import { sourceLines } from './blocks.ts'
 import LineList from './LineList.tsx'
 import MemoForm from './MemoForm.tsx'
@@ -17,6 +16,7 @@ import ReadingBar from './ReadingBar.tsx'
 import SaveSection from './SaveSection.tsx'
 import type { ImportDraft } from './useImportDraft.ts'
 import { RESULT_VIEW } from './view.ts'
+import WeeklyTotals from './WeeklyTotals.tsx'
 
 /**
  * 메모를 입력하고 결과를 보는 화면. 결과를 방문 기록에 따로 남겨, 뒤로 가기를 누르면 메모로 돌아온다.

@@ -6,7 +6,7 @@ import { formatPeriod, monday, today } from '../../components/date.ts'
 import { containerClass, titleClass } from '../../components/layout.ts'
 import PlateRow from '../../components/PlateRow.tsx'
 import QueryState from '../../components/QueryState.tsx'
-import Totals from '../report/Totals.tsx'
+import Totals from '../../components/Totals.tsx'
 
 /** 로그인한 사람의 메인페이지. 이번 주에 저장한 기록을 보여준다. */
 export default function ThisWeek() {

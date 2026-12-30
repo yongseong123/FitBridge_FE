@@ -3,7 +3,7 @@ import type { MonthlyProgress, ReportDay } from '../../api/generated/model/index
 import { cn } from '../../components/cn.ts'
 import { formatDate, today } from '../../components/date.ts'
 import LineChart from './LineChart.tsx'
-import { type Metric, METRICS, shortNumber, ticks } from './metrics.ts'
+import { type Metric, metricOf, shortNumber, ticks } from './metrics.ts'
 
 type Props = {
   progress: MonthlyProgress
@@ -15,7 +15,7 @@ type Props = {
 /** 1일부터 쌓은 합계를 지난달과 견준다. 이번 달은 아직 오지 않은 날을 그리지 않는다. */
 export default function CumulativeChart({ progress, lastRecord, metric }: Props) {
   const [selected, setSelected] = useState<number | null>(null)
-  const { label, unit } = METRICS.find(({ value }) => value === metric) ?? METRICS[0]
+  const { label, unit } = metricOf(metric)
   const end = lastRecord > today() ? lastRecord : today()
   const days = progress.cumulative.filter((day) => day.date <= end)
   const previous = progress.previousCumulative

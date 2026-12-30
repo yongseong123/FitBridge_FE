@@ -183,7 +183,7 @@ FitBridge_FE/
 ├─ public/              정적 파일
 └─ src/
    ├─ api/              백엔드 API 호출 (공통 fetch 함수, 로그인 상태, Orval이 만든 타입과 호출 코드)
-   ├─ components/       여러 화면에서 함께 쓰는 UI (원판, 알림, 버튼)
+   ├─ components/       여러 화면에서 함께 쓰는 UI (원판, 합계, 알림, 버튼)
    ├─ features/
    │  ├─ account/       로그인, 로그인이 필요한 화면
    │  ├─ history/       가져오기 이력과 취소
@@ -191,8 +191,7 @@ FitBridge_FE/
    │  ├─ import/        메모 붙여넣기, 원문 대조, 모호한 표기 확인, 저장
    │  ├─ report/        주간·월간 통계, CSV 내보내기
    │  └─ settings/      표기 규칙, 종목 별칭, 계정
-   ├─ test/             테스트 공통 설정과 모의 서버
-   └─ types/            여러 화면에서 함께 쓰는 타입
+   └─ test/             테스트 공통 설정과 모의 서버
 ```
 
 | 주소 | 화면 | 로그인 |

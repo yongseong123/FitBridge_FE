@@ -7,6 +7,10 @@ export const METRICS: { value: Metric; label: string; unit: string }[] = [
   { value: 'successfulReps', label: '횟수', unit: '회' },
 ]
 
+export function metricOf(metric: Metric) {
+  return METRICS.find(({ value }) => value === metric) ?? METRICS[0]
+}
+
 const compact = new Intl.NumberFormat('ko-KR', { notation: 'compact', maximumFractionDigits: 1 })
 
 /** 그래프의 좁은 자리에 적는 숫자. 만부터 줄여 적고, 정확한 값은 따로 보여준다. 예: 2.5만 */

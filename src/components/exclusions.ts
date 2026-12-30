@@ -1,4 +1,4 @@
-import type { Exclusions, Totals } from '../../api/generated/model/index.ts'
+import type { Exclusions, Totals } from '../api/generated/model/index.ts'
 
 export type Summary = {
   totals: Totals

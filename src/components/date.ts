@@ -60,6 +60,11 @@ export function formatFullDate(date: string): string {
   return `${year}년 ${month}월 ${day}일 (${weekday(date)})`
 }
 
+/** 2026년 12월 */
+export function formatMonth(date: string): string {
+  return `${date.slice(0, 4)}년 ${Number(date.slice(5, 7))}월`
+}
+
 export function formatPeriod(start: string, end: string): string {
   return `${formatDate(start)} ~ ${formatDate(end, start)}`
 }

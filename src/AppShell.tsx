@@ -1,12 +1,12 @@
 import { ChartColumn, History, House, NotebookPen, Settings } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router'
-import { RESULT_VIEW } from '../features/import/view.ts'
-import SignInLink from '../features/account/SignInLink.tsx'
-import { useSession } from '../features/account/useSession.ts'
-import { cn } from './cn.ts'
-import { containerClass } from './layout.ts'
-import Plate from './Plate.tsx'
+import { RESULT_VIEW } from './features/import/view.ts'
+import SignInLink from './features/account/SignInLink.tsx'
+import { useSession } from './features/account/useSession.ts'
+import { cn } from './components/cn.ts'
+import { containerClass } from './components/layout.ts'
+import Plate from './components/Plate.tsx'
 
 const MENU = [
   { to: '/', label: '홈', icon: House },

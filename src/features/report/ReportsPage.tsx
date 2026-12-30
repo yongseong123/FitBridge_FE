@@ -1,28 +1,28 @@
 import { keepPreviousData } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import { useGetMonthlyReport, useGetWeeklyReport, useGetWorkouts } from '../../api/generated/endpoints/index.ts'
-import type { ReportResponse, SavedSessionItem } from '../../api/generated/model/index.ts'
+import { useSearchParams } from 'react-router'
+import { useGetMonthlyReport, useGetWeeklyReport } from '../../api/generated/endpoints/index.ts'
+import type { ReportResponse } from '../../api/generated/model/index.ts'
 import { buttonClass } from '../../components/button.ts'
 import { cn } from '../../components/cn.ts'
 import {
   addDays,
   addMonths,
-  formatDate,
-  formatFullDate,
+  formatMonth,
   formatPeriod,
   isDate,
   monday,
   today,
 } from '../../components/date.ts'
-import { sectionTitleClass, titleClass } from '../../components/layout.ts'
+import { titleClass } from '../../components/layout.ts'
 import QueryState from '../../components/QueryState.tsx'
-import { describeSets, exerciseLabel } from '../../components/sets.ts'
+import Totals from '../../components/Totals.tsx'
 import CsvExport from './CsvExport.tsx'
+import DayTable from './DayTable.tsx'
 import { type Metric, METRICS } from './metrics.ts'
 import { MonthCharts, WeekCharts } from './ReportCharts.tsx'
-import Totals from './Totals.tsx'
+import SavedWorkouts from './SavedWorkouts.tsx'
 
 type Period = 'week' | 'month'
 
@@ -83,7 +83,7 @@ export default function ReportsPage() {
             <ChevronLeft aria-hidden />
           </button>
           <h2 aria-live="polite" className="text-lg font-bold sm:text-xl">
-            {period === 'week' ? formatPeriod(start, end) : `${start.slice(0, 4)}년 ${Number(start.slice(5, 7))}월`}
+            {period === 'week' ? formatPeriod(start, end) : formatMonth(start)}
           </h2>
           <button type="button" aria-label="다음 기간" className={stepClass} onClick={() => step(1)}>
             <ChevronRight aria-hidden />
@@ -105,7 +105,7 @@ export default function ReportsPage() {
           <Report report={report.data} period={period} metric={metric} onMetricChange={setMetric} />
         </div>
       )}
-      <Workouts key={start} from={start} to={end} />
+      <SavedWorkouts key={start} from={start} to={end} />
       <CsvExport key={`csv-${start}-${end}`} from={start} to={end} />
     </>
   )
@@ -152,87 +152,5 @@ function Report({ report, period, metric, onMetricChange }: ReportProps) {
         </section>
       )}
     </>
-  )
-}
-
-function DayTable({ days }: { days: ReportResponse['days'] }) {
-  return (
-    <details className="mt-10">
-      <summary className="min-h-11 cursor-pointer content-center text-muted">날짜별 표로 보기</summary>
-      <table className="w-full max-w-3xl text-right tabular-nums">
-        <thead className="text-muted">
-          <tr className="border-b border-line">
-            <th className="py-2 text-left font-medium">날짜</th>
-            {METRICS.map(({ value, label }) => (
-              <th key={value} className="py-2 font-medium">
-                {label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {days.map((day) => (
-            <tr key={day.date} className="border-b border-line">
-              <th className="py-2 text-left font-medium">{formatDate(day.date)}</th>
-              {METRICS.map(({ value, unit }) => (
-                <td key={value} className="py-2">
-                  {day[value].toLocaleString('ko-KR')}
-                  {unit}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </details>
-  )
-}
-
-function Workouts({ from, to }: { from: string; to: string }) {
-  const workouts = useGetWorkouts({ from, to })
-  return (
-    <section aria-labelledby="workouts-title" className="mt-16">
-      <h2 id="workouts-title" className={sectionTitleClass}>
-        저장한 기록
-      </h2>
-      <QueryState isPending={workouts.isPending} isError={workouts.isError} onRetry={() => void workouts.refetch()} />
-      {workouts.isSuccess && workouts.data.sessions.length === 0 && (
-        <p className="mt-3">
-          이 기간에 저장한 기록이 없습니다.{' '}
-          <Link to="/memo" className="font-semibold text-link underline underline-offset-4">
-            메모 붙여넣기
-          </Link>
-        </p>
-      )}
-      {workouts.isSuccess && workouts.data.sessions.length > 0 && (
-        <ul className="mt-5 border-t border-line">
-          {workouts.data.sessions
-            .toSorted((a, b) => b.date.localeCompare(a.date) || a.sequence - b.sequence)
-            .map((session) => (
-              <Workout key={session.sessionId} session={session} />
-            ))}
-        </ul>
-      )}
-    </section>
-  )
-}
-
-function Workout({ session }: { session: SavedSessionItem }) {
-  return (
-    <li className="border-b border-line py-6 md:grid md:grid-cols-[16rem_minmax(0,1fr)] md:gap-6">
-      <h3 className="text-lg font-bold">
-        {formatFullDate(session.date)}
-        {session.sequence > 1 && ` ${session.sequence}번째`}
-      </h3>
-      <dl className="mt-2 space-y-2 md:mt-0">
-        {session.exercises.map((exercise, index) => (
-          // 한 기록에 같은 종목이 두 번 나올 수 있다.
-          <div key={`${index}:${exercise.name}`} className="sm:grid sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-4">
-            <dt className="font-medium">{exerciseLabel(exercise.name, exercise.standardName)}</dt>
-            <dd className="text-muted">{describeSets(exercise.sets)}</dd>
-          </div>
-        ))}
-      </dl>
-    </li>
   )
 }

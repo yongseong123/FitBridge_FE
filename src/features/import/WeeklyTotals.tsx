@@ -4,7 +4,7 @@ import { formatPeriod } from '../../components/date.ts'
 import { sectionTitleClass } from '../../components/layout.ts'
 import Plate from '../../components/Plate.tsx'
 import { plateDiameter, plateTone } from '../../components/plates.ts'
-import Totals from './Totals.tsx'
+import Totals from '../../components/Totals.tsx'
 
 type Props = {
   weeks: Week[]
