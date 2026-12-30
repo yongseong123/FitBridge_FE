@@ -182,6 +182,8 @@ FitBridge_FE/
 ├─ docs/images/         README에 쓰는 화면
 ├─ public/              정적 파일
 └─ src/
+   ├─ App.tsx           주소와 화면 연결
+   ├─ AppShell.tsx      모든 화면의 머리말과 메뉴
    ├─ api/              백엔드 API 호출 (공통 fetch 함수, 로그인 상태, Orval이 만든 타입과 호출 코드)
    ├─ components/       여러 화면에서 함께 쓰는 UI (원판, 합계, 알림, 버튼)
    ├─ features/
@@ -223,6 +225,6 @@ FitBridge_FE/
 - [x] **B. 첫 사용자용 버전** — Google 로그인, TXT·MD 파일, 승인 저장, 기존 기록과 비교, 주간·월간 통계, CSV 내보내기
 - [ ] **1차 배포** — Vercel 배포, 실제 휴대폰과 배포된 주소에서 확인, 브라우저 테스트
 - [ ] **C. 편의 기능** — Android 공유, iPhone 단축어, 수요가 확인된 외부 형식
-- [ ] **D. 확장 후보** — 상세 통계, 결산 이미지, OCR, 선택적 AI 보조
+- [ ] **D. 확장 후보** — 종목별 상세 통계, 결산 이미지, OCR, 선택적 AI 보조
 
 C단계부터는 계획이라 개발하면서 바뀔 수 있습니다.
