@@ -34,7 +34,7 @@ disable-model-invocation: true
 
 `build`는 아래를 표로 보여주고 **승인을 받은 뒤** 시작한다.
 
-- **파일 배정:** 한 파일은 한 명만 고친다. `package.json`, 설정 파일, `src/App.tsx`, `src/components`, `src/types`, `src/api`, README는 리드만 고친다.
+- **파일 배정:** 한 파일은 한 명만 고친다. `package.json`, 설정 파일, `src/App.tsx`, `src/components`, `src/api`, README는 리드만 고친다.
 - **공통 계약:** 팀원이 함께 쓰는 타입, 컴포넌트, API 응답. 필요하면 리드가 먼저 만들어 둔다.
 
 팀원에게는 리드의 대화가 전달되지 않는다. 프롬프트마다 맡은 일, 완료 조건, 읽을 문서, 고쳐도 되는 파일, 공통 계약을 모두 적는다.

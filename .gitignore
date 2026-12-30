@@ -17,9 +17,22 @@ coverage/
 .env.*
 !.env.example
 *.local
+.vercel/
+
+# 내려받은 키와 인증 파일
+client_secret*.json
+*.pem
+*.key
+*.p12
+*.jks
+
+# 실제 운동 기록이 들어 있는 파일 (화면에서 받은 CSV, DB 백업)
+fitbridge_*.csv
+/*.sql
 
 # Claude Code 로컬 설정
 .claude/settings.local.json
+.claude/worktrees/
 CLAUDE.local.md
 
 # 작업용 조사·계획 문서
