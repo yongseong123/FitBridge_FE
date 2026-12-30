@@ -1,75 +1,116 @@
-import type { ParsedLine, Session, SetItem } from '../../api/generated/model/index.ts'
+import type { LineRef, ParsedDocument, ParsedLine, ParsedLineVerdict, Session } from '../../api/generated/model/index.ts'
+import { textButtonClass } from '../../components/button.ts'
 import { cn } from '../../components/cn.ts'
-import { describeSets, VERDICT_COLOR, VERDICT_LABEL } from './preview.ts'
+import { formatFullDate } from '../../components/date.ts'
+import { sectionTitleClass } from '../../components/layout.ts'
+import { describeSets, exerciseLabel } from '../../components/sets.ts'
+import { lineKey, readingsByLine, splitBlocks, type Reading } from './blocks.ts'
+import { VERDICT_LABEL } from './preview.ts'
 
 type Props = {
-  lines: ParsedLine[]
+  documents: ParsedDocument[]
   sessions: Session[]
+  /** 메모가 여러 개일 때 구분할 이름 */
+  nameOf: (documentId: string) => string
+  onEditLine: (line: LineRef) => void
+  onShowQuestion: (questionKey: string) => void
 }
 
-type Reading = { name: string; sets: SetItem[] }
-
-/** 원문의 모든 줄을 순서대로 보여주고, 바로 아래에 어떻게 읽었는지 적는다. */
-export default function LineList({ lines, sessions }: Props) {
+/** 원문의 모든 줄을 순서대로 보여주고, 어떻게 읽었는지 나란히 적는다. */
+export default function LineList({ documents, sessions, nameOf, onEditLine, onShowQuestion }: Props) {
   const readings = readingsByLine(sessions)
   return (
-    <section aria-labelledby="lines" className="mt-10">
-      <h2 id="lines" className="text-xl font-bold">
+    <section id="lines" aria-labelledby="lines-title">
+      <h2 id="lines-title" className={sectionTitleClass}>
         원문과 읽은 결과
       </h2>
-      <ol className="mt-4 overflow-hidden rounded-md bg-paper">
-        {lines.map((line) => (
-          <li
-            key={line.number}
-            className={cn('flex gap-3 border-t border-line pr-4 first:border-t-0', line.kind === 'DATE' && 'bg-line/40')}
-          >
-            <span aria-hidden className={cn('w-2 shrink-0', VERDICT_COLOR[line.verdict])} />
-            <span className="w-7 shrink-0 py-3 text-right text-sm leading-6 text-muted tabular-nums">{line.number}</span>
-            <div className="min-w-0 py-3">
-              <p className={cn('whitespace-pre-wrap', line.kind === 'DATE' && 'font-bold')}>{line.text}</p>
-              <Result line={line} reading={readings.get(line.number)} />
-            </div>
-          </li>
-        ))}
-      </ol>
+      {documents.map((document) => (
+        <div key={document.documentId} className="paper mt-4 rounded-md px-3 py-6 md:px-6 md:py-8">
+          {documents.length > 1 && <h3 className="mb-4 border-b-2 border-ink pb-3 text-lg font-bold">{nameOf(document.documentId)}</h3>}
+          <ol>
+            {splitBlocks(document, sessions).map((block) =>
+              block.lines.map((line) => (
+                <Row
+                  key={line.number}
+                  line={line}
+                  readings={readings.get(lineKey(document.documentId, line.number)) ?? []}
+                  // 연도를 적지 않은 날짜를 몇 년으로 읽었는지 알 수 있게 한다.
+                  date={line === block.heading ? (block.sessions[0]?.date ?? null) : null}
+                  onEdit={() => onEditLine({ documentId: document.documentId, number: line.number })}
+                  onShowQuestion={onShowQuestion}
+                />
+              )),
+            )}
+          </ol>
+        </div>
+      ))}
     </section>
   )
 }
 
-function Result({ line, reading }: { line: ParsedLine; reading: Reading | undefined }) {
-  if (line.reason !== null) {
-    return (
-      <p className="mt-0.5 text-sm text-muted">
-        <span className="font-bold text-ink">{VERDICT_LABEL[line.verdict]}</span> {line.reason.message}
-      </p>
-    )
-  }
-  if (reading === undefined) {
-    return null
-  }
+type RowProps = {
+  line: ParsedLine
+  readings: Reading[]
+  date: string | null
+  onEdit: () => void
+  onShowQuestion: (questionKey: string) => void
+}
+
+const MARK: Record<ParsedLineVerdict, string> = {
+  READY: 'marker-line',
+  REVIEW: 'marker-full',
+  UNPARSED: 'marker-wavy',
+  EXCLUDED: 'font-medium text-muted',
+}
+
+function Row({ line, readings, date, onEdit, onShowQuestion }: RowProps) {
+  const { kind, number, questionKey, reason, text, verdict } = line
+  // 날짜로 읽은 줄은 묶음의 제목처럼 보여준다. 읽지 못한 날짜 줄은 다른 줄처럼 표시한다.
+  const heading = kind === 'DATE' && verdict === 'READY'
   return (
-    <p className="mt-0.5 text-sm font-medium text-plate-blue">
-      {reading.name} {describeSets(reading.sets)}
-      {reading.sets.some((set) => set.resolvedBy === 'DEFAULT') && (
-        <span className="block font-normal text-muted">단위가 없어 kg으로 계산했습니다.</span>
-      )}
-    </p>
+    <li className={cn('flex gap-3 py-1.5 md:gap-4', heading && 'pt-9 first:pt-1.5')}>
+      <span className="w-6 shrink-0 text-right text-sm leading-8 text-muted tabular-nums">{number}</span>
+      <div className="min-w-0 flex-1 xl:grid xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] xl:gap-6">
+        <p className="text-lg leading-8 font-bold tracking-tight whitespace-pre-wrap md:text-[1.375rem] md:leading-8">
+          <span className={heading ? 'text-pen-blue' : MARK[verdict]}>{text}</span>
+        </p>
+        <div className="leading-6">
+          {reason !== null ? (
+            <p className="text-[0.95rem] text-muted xl:pt-1">
+              <span className="font-bold text-ink">{VERDICT_LABEL[verdict]}</span> {reason.message}
+            </p>
+          ) : (
+            readings.map((reading, index) => <ReadingText key={`${index}:${reading.name}`} reading={reading} />)
+          )}
+          {date !== null && <p className="text-[0.95rem] text-muted xl:pt-1">{formatFullDate(date)}</p>}
+          {verdict === 'UNPARSED' && (
+            <button type="button" className={textButtonClass} onClick={onEdit}>
+              이 줄 고치기
+            </button>
+          )}
+          {verdict === 'REVIEW' && questionKey !== null && (
+            <button type="button" className={textButtonClass} onClick={() => onShowQuestion(questionKey)}>
+              질문에 답하기
+            </button>
+          )}
+        </div>
+      </div>
+    </li>
   )
 }
 
-function readingsByLine(sessions: Session[]): Map<number, Reading> {
-  const readings = new Map<number, Reading>()
-  for (const { exercises } of sessions) {
-    for (const { name, sets } of exercises) {
-      for (const set of sets) {
-        const reading = readings.get(set.lineNumber)
-        if (reading === undefined) {
-          readings.set(set.lineNumber, { name, sets: [set] })
-        } else {
-          reading.sets.push(set)
-        }
-      }
-    }
-  }
-  return readings
+function ReadingText({ reading: { name, standardName, sets } }: { reading: Reading }) {
+  return (
+    <>
+      <p className="font-pen text-[1.6rem] leading-8 text-pen-blue">
+        {exerciseLabel(name, standardName)} {describeSets(sets)}
+      </p>
+      {sets.some((set) => set.resolvedBy === 'DEFAULT') && (
+        <p className="text-sm text-muted">단위가 없어 kg으로 계산했습니다.</p>
+      )}
+      {sets.some((set) => set.resolvedBy === 'USER_RULE') && (
+        <p className="text-sm text-muted">저장한 규칙으로 읽었습니다.</p>
+      )}
+    </>
+  )
 }
