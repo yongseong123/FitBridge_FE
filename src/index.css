@@ -1,31 +1,126 @@
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+@import '@fontsource-variable/unbounded/wght.css';
+@import '@fontsource/nanum-pen-script/400.css';
 @import 'tailwindcss';
 
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
+  scrollbar-color: var(--color-line) transparent;
 }
 
-/* 역도 원판의 색으로 줄의 상태를 구분한다. */
+/* 짙은 녹색 바탕에 원판 세 가지 색을 쓴다. 메모 원문은 언제나 흰 종이(.paper) 위에 둔다. */
 @theme {
-  --color-floor: light-dark(#edf0f3, #19212a);
-  --color-paper: light-dark(#ffffff, #232d38);
-  --color-ink: light-dark(#17212c, #eef2f6);
-  --color-muted: light-dark(#55626f, #a9b5c1);
-  --color-line: light-dark(#cfd6dd, #3d4a58);
-  --color-action: light-dark(#1b4fa8, #3a6fd0);
-  --color-plate-blue: light-dark(#1b4fa8, #6c9cf0);
-  --color-plate-yellow: light-dark(#eeb20a, #f3c33a);
-  --color-plate-red: light-dark(#c4302b, #f0726c);
-  --color-plate-gray: light-dark(#98a4b0, #738191);
+  --font-sans: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  /* 큰 숫자와 로고 */
+  --font-display: 'Unbounded Variable', 'Pretendard Variable', Pretendard, sans-serif;
+  /* 메모를 읽고 옆에 적은 글 */
+  --font-pen: 'Nanum Pen Script', 'Pretendard Variable', cursive;
+
+  --color-page: #0d1f1a;
+  --color-tint: #17332b;
+  --color-raise: #204439;
+  --color-ink: #eaf4ee;
+  --color-muted: #a9c2b7;
+  --color-line: #2a463d;
+  --color-field: #66897b;
+  --color-link: #ffb68a;
+  --color-danger: #ffa9a0;
+  --color-action: #ffa268;
+  --color-action-press: #ffb98e;
+  --color-on-action: #2b1205;
+
+  --color-sand: #f6e3b4;
+  --color-mint: #8fd3b4;
+  --color-steel: #c9d6cf;
+
+  --color-marker-blue: #bde3ff;
+  --color-marker-yellow: #ffe83d;
+  --color-marker-pink: #f0308a;
+  --color-marker-gray: #c9cfc8;
+  --color-pen-blue: #2447e8;
+  --color-pen-pink: #c4126a;
+
+  --animate-roll-in: roll-in 1.3s cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  --animate-draw: draw 0.55s ease-out backwards;
+  --animate-late: late 0s 0.7s backwards;
+
+  @keyframes roll-in {
+    from {
+      transform: translateX(100vw) rotate(540deg);
+    }
+  }
+  @keyframes draw {
+    from {
+      background-size: 0% 100%;
+    }
+  }
+  @keyframes late {
+    from {
+      visibility: hidden;
+    }
+  }
 }
 
 body {
-  background: var(--color-floor);
+  background: var(--color-page);
   color: var(--color-ink);
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
 
-:focus-visible {
-  outline: 3px solid var(--color-plate-blue);
-  outline-offset: 2px;
+/* 화면 위에 붙은 메뉴가 이동한 제목을 가리지 않게 한다. */
+section[id],
+h2[id],
+[id^='question-'] {
+  scroll-margin-top: 8rem;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-link);
+    outline-offset: 2px;
+  }
+}
+
+/* 흰 종이. 안에 넣은 부품이 종이에 맞는 색을 쓰도록 색 이름의 값을 바꾼다. */
+@utility paper {
+  color-scheme: light;
+  --color-page: #fbfcf8;
+  --color-tint: #eef1ea;
+  --color-ink: #14171f;
+  --color-muted: #5b6070;
+  --color-line: #dde2da;
+  --color-field: #8b9189;
+  --color-link: #2447e8;
+  --color-danger: #c4126a;
+  background-color: var(--color-page);
+  color: var(--color-ink);
+}
+
+/* 글 아래쪽 절반에 긋는 형광펜 */
+@utility marker-line {
+  background: linear-gradient(transparent 56%, var(--color-marker-blue) 56% 93%, transparent 93%) no-repeat;
+  box-decoration-break: clone;
+}
+
+/* 글 전체를 덮는 형광펜 */
+@utility marker-full {
+  background: linear-gradient(var(--color-marker-yellow), var(--color-marker-yellow)) no-repeat;
+  box-decoration-break: clone;
+  padding-inline: 0.25em;
+  margin-inline: -0.25em;
+}
+
+@utility marker-wavy {
+  text-decoration: underline wavy var(--color-marker-pink) 2px;
+  text-underline-offset: 0.3em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
