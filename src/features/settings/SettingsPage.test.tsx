@@ -91,7 +91,8 @@ test('계정 삭제는 되돌릴 수 없다고 알리고 확인한 뒤에만 보
   )
   renderApp('/settings')
 
-  fireEvent.click(await screen.findByRole('button', { name: '계정 삭제하기' }))
+  expect(await screen.findByText(/백업을 따로 보관하지 않아 다시 살릴 수 없습니다/)).toBeDefined()
+  fireEvent.click(screen.getByRole('button', { name: '계정 삭제하기' }))
   expect(screen.getByText(/되돌릴 수 없습니다/)).toBeDefined()
   expect(deleted).toBe(false)
   fireEvent.click(screen.getByRole('button', { name: '모두 지우고 계정 삭제하기' }))

@@ -117,7 +117,10 @@ function Account({ onLeave }: { onLeave: () => void }) {
         </Notice>
       )}
       <h3 className="mt-12 text-lg font-bold">계정 삭제</h3>
-      <p className="mt-2 text-muted">저장한 기록, 가져오기 이력, 규칙을 모두 지웁니다.</p>
+      {/* 백업을 시작하면, 지운 기록이 백업에 남는 기간을 여기에 알려야 한다. */}
+      <p className="mt-2 text-muted">
+        저장한 기록, 가져오기 이력, 규칙을 서버에서 바로 지웁니다. 백업을 따로 보관하지 않아 다시 살릴 수 없습니다.
+      </p>
       <ConfirmButton
         label="계정 삭제하기"
         question="계정과 저장한 기록을 모두 지웁니다. 되돌릴 수 없습니다. 필요하면 통계 화면에서 CSV를 먼저 받아 두세요."
