@@ -4,6 +4,11 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
+import type { BodyPartTotal } from './bodyPartTotal';
+import type { ExerciseTotal } from './exerciseTotal';
+import type { MonthlyProgress } from './monthlyProgress';
+import type { PeriodTotal } from './periodTotal';
+import type { RepDistribution } from './repDistribution';
 import type { ReportDay } from './reportDay';
 import type { ReportExclusions } from './reportExclusions';
 import type { Totals } from './totals';
@@ -14,4 +19,9 @@ export interface ReportResponse {
   totals: Totals;
   exclusions: ReportExclusions;
   days: ReportDay[];
+  bodyParts: BodyPartTotal[];
+  exercises: ExerciseTotal[];
+  reps: RepDistribution;
+  trend: PeriodTotal[];
+  progress: MonthlyProgress | null;
 }

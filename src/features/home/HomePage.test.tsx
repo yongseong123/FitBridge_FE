@@ -14,6 +14,11 @@ const week: ReportResponse = {
     { date: '2026-12-28', successfulSets: 3, successfulReps: 30, volumeKg: 1800 },
     { date: '2026-12-30', successfulSets: 3, successfulReps: 30, volumeKg: 1200 },
   ],
+  bodyParts: [],
+  exercises: [],
+  reps: { ranges: [], setsWithoutReps: 0 },
+  trend: [],
+  progress: null,
 }
 
 function weeklyReport(report: ReportResponse) {

@@ -63,7 +63,7 @@ export const getGetWeeklyReportUrl = (params: GetWeeklyReportParams,) => {
 }
 
 /**
- * @summary 시작일부터 7일간의 통계. 기록이 없으면 0이다.
+ * @summary 시작일부터 7일간의 통계와 최근 8주의 추이. 기록이 없으면 0이다.
  */
 export const getWeeklyReport = async (params: GetWeeklyReportParams, options?: Parameters<typeof apiFetch>[1]): Promise<ReportResponse> => {
 
@@ -110,7 +110,7 @@ export type GetWeeklyReportQueryResult = NonNullable<Awaited<ReturnType<typeof g
 export type GetWeeklyReportQueryError = unknown
 
 
-/** @summary 시작일부터 7일간의 통계. 기록이 없으면 0이다. */
+/** @summary 시작일부터 7일간의 통계와 최근 8주의 추이. 기록이 없으면 0이다. */
 export function useGetWeeklyReport<TData = Awaited<ReturnType<typeof getWeeklyReport>>, TError = unknown>(
  params: GetWeeklyReportParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReport>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -121,7 +121,7 @@ export function useGetWeeklyReport<TData = Awaited<ReturnType<typeof getWeeklyRe
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWeeklyReport>>, TError> }
-/** @summary 시작일부터 7일간의 통계. 기록이 없으면 0이다. */
+/** @summary 시작일부터 7일간의 통계와 최근 8주의 추이. 기록이 없으면 0이다. */
 export function useGetWeeklyReport<TData = Awaited<ReturnType<typeof getWeeklyReport>>, TError = unknown>(
  params: GetWeeklyReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReport>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -132,12 +132,12 @@ export function useGetWeeklyReport<TData = Awaited<ReturnType<typeof getWeeklyRe
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWeeklyReport>>, TError> }
-/** @summary 시작일부터 7일간의 통계. 기록이 없으면 0이다. */
+/** @summary 시작일부터 7일간의 통계와 최근 8주의 추이. 기록이 없으면 0이다. */
 export function useGetWeeklyReport<TData = Awaited<ReturnType<typeof getWeeklyReport>>, TError = unknown>(
  params: GetWeeklyReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReport>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWeeklyReport>>, TError> }
-/** @summary 시작일부터 7일간의 통계. 기록이 없으면 0이다. */
+/** @summary 시작일부터 7일간의 통계와 최근 8주의 추이. 기록이 없으면 0이다. */
 export function useGetWeeklyReport<TData = Awaited<ReturnType<typeof getWeeklyReport>>, TError = unknown>(
  params: GetWeeklyReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReport>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
@@ -171,7 +171,7 @@ export const getGetMonthlyReportUrl = (params: GetMonthlyReportParams,) => {
 }
 
 /**
- * @summary 그달 1일부터 말일까지의 통계. 기록이 없으면 0이다.
+ * @summary 그달 1일부터 말일까지의 통계와 최근 6개월의 추이. 기록이 없으면 0이다.
  */
 export const getMonthlyReport = async (params: GetMonthlyReportParams, options?: Parameters<typeof apiFetch>[1]): Promise<ReportResponse> => {
 
@@ -218,7 +218,7 @@ export type GetMonthlyReportQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type GetMonthlyReportQueryError = unknown
 
 
-/** @summary 그달 1일부터 말일까지의 통계. 기록이 없으면 0이다. */
+/** @summary 그달 1일부터 말일까지의 통계와 최근 6개월의 추이. 기록이 없으면 0이다. */
 export function useGetMonthlyReport<TData = Awaited<ReturnType<typeof getMonthlyReport>>, TError = unknown>(
  params: GetMonthlyReportParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMonthlyReport>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -229,7 +229,7 @@ export function useGetMonthlyReport<TData = Awaited<ReturnType<typeof getMonthly
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonthlyReport>>, TError> }
-/** @summary 그달 1일부터 말일까지의 통계. 기록이 없으면 0이다. */
+/** @summary 그달 1일부터 말일까지의 통계와 최근 6개월의 추이. 기록이 없으면 0이다. */
 export function useGetMonthlyReport<TData = Awaited<ReturnType<typeof getMonthlyReport>>, TError = unknown>(
  params: GetMonthlyReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMonthlyReport>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -240,12 +240,12 @@ export function useGetMonthlyReport<TData = Awaited<ReturnType<typeof getMonthly
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonthlyReport>>, TError> }
-/** @summary 그달 1일부터 말일까지의 통계. 기록이 없으면 0이다. */
+/** @summary 그달 1일부터 말일까지의 통계와 최근 6개월의 추이. 기록이 없으면 0이다. */
 export function useGetMonthlyReport<TData = Awaited<ReturnType<typeof getMonthlyReport>>, TError = unknown>(
  params: GetMonthlyReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMonthlyReport>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonthlyReport>>, TError> }
-/** @summary 그달 1일부터 말일까지의 통계. 기록이 없으면 0이다. */
+/** @summary 그달 1일부터 말일까지의 통계와 최근 6개월의 추이. 기록이 없으면 0이다. */
 export function useGetMonthlyReport<TData = Awaited<ReturnType<typeof getMonthlyReport>>, TError = unknown>(
  params: GetMonthlyReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMonthlyReport>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient

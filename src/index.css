@@ -33,6 +33,11 @@
   --color-mint: #8fd3b4;
   --color-steel: #c9d6cf;
 
+  /* 한 세트의 횟수 그래프. 많을수록 밝다. */
+  --color-reps-low: #3d7a62;
+  --color-reps-middle: #6fb797;
+  --color-reps-high: #c4eedb;
+
   --color-marker-blue: #bde3ff;
   --color-marker-yellow: #ffe83d;
   --color-marker-pink: #f0308a;

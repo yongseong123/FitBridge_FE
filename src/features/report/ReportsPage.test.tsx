@@ -13,6 +13,59 @@ const week: ReportResponse = {
   totals: { workoutDays: 1, successfulSets: 3, successfulReps: 30, failedAttempts: 0, volumeKg: 1800, warmupSets: 0 },
   exclusions: { setsWithoutVolume: 2, unknownOutcomeSets: 0 },
   days: [{ date: '2026-12-22', successfulSets: 3, successfulReps: 30, volumeKg: 1800 }],
+  bodyParts: [
+    { bodyPart: 'CHEST', successfulSets: 2, successfulReps: 10, volumeKg: 600 },
+    { bodyPart: 'LEGS', successfulSets: 1, successfulReps: 10, volumeKg: 900 },
+    { bodyPart: null, successfulSets: 3, successfulReps: 10, volumeKg: 1000 },
+  ],
+  exercises: Array.from({ length: 10 }, (_, index) => ({
+    name: `종목 ${index + 1}`,
+    successfulSets: 10 - index,
+    successfulReps: 10,
+    volumeKg: (index + 1) * 100,
+  })),
+  reps: {
+    ranges: [
+      { minReps: 0, maxReps: 5, sets: 0 },
+      { minReps: 6, maxReps: 12, sets: 3 },
+      { minReps: 13, maxReps: null, sets: 1 },
+    ],
+    setsWithoutReps: 2,
+  },
+  trend: [
+    { start: '2026-12-14', end: '2026-12-20', successfulSets: 5, successfulReps: 50, volumeKg: 25098.2 },
+    { start: '2026-12-21', end: '2026-12-27', successfulSets: 3, successfulReps: 30, volumeKg: 1800 },
+  ],
+  progress: null,
+}
+
+/** 1일부터 days일까지, 하루에 100kg씩 쌓인 합계 */
+const cumulative = (month: string, days: number) =>
+  Array.from({ length: days }, (_, index) => ({
+    date: `${month}-${String(index + 1).padStart(2, '0')}`,
+    successfulSets: index + 1,
+    successfulReps: index + 1,
+    volumeKg: (index + 1) * 100,
+  }))
+
+const month: ReportResponse = {
+  ...week,
+  start: '2025-12-01',
+  end: '2025-12-31',
+  days: [{ date: '2025-12-22', successfulSets: 3, successfulReps: 30, volumeKg: 1800 }],
+  progress: {
+    cumulative: cumulative('2025-12', 31),
+    previousCumulative: cumulative('2025-11', 30),
+    topWeights: [
+      {
+        name: '벤치프레스',
+        days: [
+          { date: '2025-11-03', weight: { value: 135, unit: 'LB' }, weightKg: 61.2 },
+          { date: '2025-12-22', weight: { value: 65, unit: 'KG' }, weightKg: 65 },
+        ],
+      },
+    ],
+  },
 }
 
 const workouts: WorkoutsResponse = {
@@ -50,7 +103,7 @@ beforeEach(() => {
     }),
     http.get('*/api/v1/reports/monthly', ({ request }) => {
       record(request)
-      return HttpResponse.json({ ...week, start: '2026-12-01', end: '2026-12-31' })
+      return HttpResponse.json(month)
     }),
     http.get('*/api/v1/workouts', ({ request }) => {
       record(request)
@@ -81,6 +134,59 @@ test('월간으로 바꾸고 앞뒤 달로 옮긴다', async () => {
 
   fireEvent.click(screen.getByRole('button', { name: '다음 기간' }))
   await waitFor(() => expect(requests).toContain('/reports/monthly?month=2027-01'))
+})
+
+test('주간은 최근 주의 추이와 부위, 종목, 한 세트의 횟수를 고른 값으로 보여준다', async () => {
+  renderApp('/reports?period=week&date=2026-12-24')
+
+  const parts = await screen.findByRole('list', { name: '부위별 볼륨' })
+  const texts = (list: HTMLElement) => within(list).getAllByRole('listitem').map((item) => item.textContent)
+  expect(texts(parts)).toEqual(['하체900kg', '가슴600kg', '부위를 모르는 종목1,000kg'])
+  expect(texts(screen.getByRole('list', { name: '종목별 볼륨' }))[0]).toBe('종목 101,000kg')
+  expect(screen.getByText('나머지 2종목 보기')).toBeDefined()
+  expect(screen.getByText('5회 이하').parentElement?.textContent).toContain('0세트')
+  expect(screen.getByText('횟수가 없는 2세트는 뺐습니다.')).toBeDefined()
+  expect(screen.queryByRole('slider')).toBeNull()
+
+  fireEvent.click(screen.getByRole('button', { name: '세트' }))
+  expect(texts(screen.getByRole('list', { name: '종목별 세트' }))[0]).toBe('종목 110세트')
+
+  // 막대를 누르면 그 주로 가고, 고른 값은 그대로다.
+  fireEvent.click(screen.getByRole('link', { name: '12월 14일 ~ 12월 20일 5세트' }))
+  await waitFor(() => expect(requests).toContain('/reports/weekly?start=2026-12-14'))
+  expect(screen.getByRole('button', { name: '세트' }).getAttribute('aria-pressed')).toBe('true')
+})
+
+test('월간은 지난달과 견준 누적 합계와 최고 중량의 변화를 날짜마다 보여준다', async () => {
+  renderApp('/reports?period=month&date=2025-12-24')
+
+  const total = await screen.findByRole('slider', { name: '1일부터 쌓은 볼륨' })
+  // 지난달은 30일까지라 마지막 날의 합계와 견준다.
+  expect(total.getAttribute('aria-valuetext')).toBe(
+    '이 달 2025년 12월 31일까지 3,100kg, 지난달 2025년 11월 30일까지 3,000kg',
+  )
+  fireEvent.keyDown(total, { key: 'Home' })
+  expect(total.getAttribute('aria-valuetext')).toBe(
+    '이 달 2025년 12월 1일까지 100kg, 지난달 2025년 11월 1일까지 100kg',
+  )
+
+  const weight = screen.getByRole('slider', { name: '벤치프레스 최고 중량' })
+  expect(weight.getAttribute('aria-valuetext')).toBe('2025년 12월 22일 65kg')
+  fireEvent.keyDown(weight, { key: 'ArrowLeft' })
+  expect(weight.getAttribute('aria-valuetext')).toBe('2025년 11월 3일 135lb')
+})
+
+test('기록이 없는 기간은 앞 기간의 추이만 보여준다', async () => {
+  server.use(
+    http.get('*/api/v1/reports/monthly', () =>
+      HttpResponse.json({ ...month, days: [], bodyParts: [], exercises: [], progress: { ...month.progress, topWeights: [] } }),
+    ),
+  )
+  renderApp('/reports?period=month&date=2025-12-24')
+
+  expect(await screen.findByRole('list', { name: '최근 2개월 볼륨' })).toBeDefined()
+  expect(screen.queryByRole('slider')).toBeNull()
+  expect(screen.queryByRole('heading', { name: '부위별 볼륨' })).toBeNull()
 })
 
 test('고른 기간을 CSV로 내려받는다', async () => {
