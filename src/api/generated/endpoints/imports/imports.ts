@@ -5,16 +5,29 @@
  * OpenAPI spec version: v0
  */
 import {
-  useMutation
+  useMutation,
+  useQuery
 } from '@tanstack/react-query';
 import type {
+  DataTag,
+  DefinedInitialDataOptions,
+  DefinedUseQueryResult,
   MutationFunction,
   QueryClient,
+  QueryFunction,
+  QueryKey,
+  UndefinedInitialDataOptions,
   UseMutationOptions,
-  UseMutationResult
+  UseMutationResult,
+  UseQueryOptions,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
+  CommitRequest,
+  CommitResponse,
+  ImportResponse,
+  ImportsResponse,
   PreviewRequest,
   PreviewResponse
 } from '../../model';
@@ -46,6 +59,21 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
 };
 
 
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K };
+  for (const key of Object.keys(query)) {
+    // The explicit queryKey always wins, matching the previous
+    // `{ ...query, queryKey }` spread where it was set last.
+    if (key === 'queryKey') continue;
+    Object.defineProperty(result, key, {
+      enumerable: true,
+      configurable: true,
+      get: () => (query as Record<string, unknown>)[key],
+    });
+  }
+  return result;
+};
+
 export const getPreviewImportUrl = () => {
 
 
@@ -55,7 +83,7 @@ export const getPreviewImportUrl = () => {
 }
 
 /**
- * @summary 메모를 해석해 결과와 질문을 돌려준다. 아무것도 저장하지 않는다.
+ * @summary 메모를 해석해 결과와 질문을 돌려준다. 로그인했으면 저장된 규칙을 적용하고 기록과 비교한다. 아무것도 저장하지 않는다.
  */
 export const previewImport = async (previewRequest: PreviewRequest, options?: Parameters<typeof apiFetch>[1]): Promise<PreviewResponse> => {
 
@@ -106,7 +134,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type PreviewImportMutationError = unknown
     export type PreviewImportMutationVariables = {data: PreviewRequest}
 
-    /** @summary 메모를 해석해 결과와 질문을 돌려준다. 아무것도 저장하지 않는다. */
+    /** @summary 메모를 해석해 결과와 질문을 돌려준다. 로그인했으면 저장된 규칙을 적용하고 기록과 비교한다. 아무것도 저장하지 않는다. */
 export const usePreviewImport = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewImport>>, TError,PreviewImportMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -116,4 +144,348 @@ export const usePreviewImport = <TError = unknown,
         TContext
       > => {
       return useMutation(getPreviewImportMutationOptions(options), queryClient);
+    }
+    export const getCommitImportUrl = () => {
+
+
+
+
+  return `/api/v1/imports/commit`
+}
+
+/**
+ * @summary 확인한 기록을 다시 해석하고 검증해 저장한다. 하나라도 실패하면 저장하지 않는다.
+ */
+export const commitImport = async (commitRequest: CommitRequest, options?: Parameters<typeof apiFetch>[1]): Promise<CommitResponse> => {
+
+  return apiFetch<CommitResponse>(getCommitImportUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(commitRequest)
+  }
+);}
+
+
+
+
+
+export const getCommitImportMutationKey = () => ['commitImport'] as const;
+
+export const getCommitImportMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof commitImport>>, TError,CommitImportMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof commitImport>>, TError,CommitImportMutationVariables, TContext> => {
+
+const mutationKey = getCommitImportMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof commitImport>>, CommitImportMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  commitImport(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CommitImportMutationResult = NonNullable<Awaited<ReturnType<typeof commitImport>>>
+    export type CommitImportMutationBody = CommitRequest
+    export type CommitImportMutationError = unknown
+    export type CommitImportMutationVariables = {data: CommitRequest}
+
+    /** @summary 확인한 기록을 다시 해석하고 검증해 저장한다. 하나라도 실패하면 저장하지 않는다. */
+export const useCommitImport = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof commitImport>>, TError,CommitImportMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof commitImport>>,
+        TError,
+        CommitImportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCommitImportMutationOptions(options), queryClient);
+    }
+    export const getGetImportsUrl = () => {
+
+
+
+
+  return `/api/v1/imports`
+}
+
+/**
+ * @summary 최근 가져오기 50건
+ */
+export const getImports = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ImportsResponse> => {
+
+  return apiFetch<ImportsResponse>(getGetImportsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetImportsQueryKey = () => {
+    const queryKey = [
+    `/api/v1/imports`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getImports>>, unknown>;
+    }
+
+
+export const getGetImportsQueryOptions = <TData = Awaited<ReturnType<typeof getImports>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getImports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetImportsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getImports>>> = ({ signal }) => getImports({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getImports>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getImports>>, TError> }
+}
+
+export type GetImportsQueryResult = NonNullable<Awaited<ReturnType<typeof getImports>>>
+export type GetImportsQueryError = unknown
+
+
+/** @summary 최근 가져오기 50건 */
+export function useGetImports<TData = Awaited<ReturnType<typeof getImports>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getImports>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getImports>>,
+          TError,
+          Awaited<ReturnType<typeof getImports>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getImports>>, TError> }
+/** @summary 최근 가져오기 50건 */
+export function useGetImports<TData = Awaited<ReturnType<typeof getImports>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getImports>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getImports>>,
+          TError,
+          Awaited<ReturnType<typeof getImports>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getImports>>, TError> }
+/** @summary 최근 가져오기 50건 */
+export function useGetImports<TData = Awaited<ReturnType<typeof getImports>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getImports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getImports>>, TError> }
+/** @summary 최근 가져오기 50건 */
+export function useGetImports<TData = Awaited<ReturnType<typeof getImports>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getImports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getImports>>, TError> } {
+
+  const queryOptions = getGetImportsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getImports>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getGetImportUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/imports/${id}`
+}
+
+/**
+ * @summary 가져오기의 변경과 취소할 수 있는지
+ */
+export const getImport = async (id: number, options?: Parameters<typeof apiFetch>[1]): Promise<ImportResponse> => {
+
+  return apiFetch<ImportResponse>(getGetImportUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetImportQueryKey = (id: number,) => {
+    const queryKey = [
+    `/api/v1/imports/${id}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getImport>>, unknown>;
+    }
+
+
+export const getGetImportQueryOptions = <TData = Awaited<ReturnType<typeof getImport>>, TError = unknown>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getImport>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetImportQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getImport>>> = ({ signal }) => getImport(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getImport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getImport>>, TError> }
+}
+
+export type GetImportQueryResult = NonNullable<Awaited<ReturnType<typeof getImport>>>
+export type GetImportQueryError = unknown
+
+
+/** @summary 가져오기의 변경과 취소할 수 있는지 */
+export function useGetImport<TData = Awaited<ReturnType<typeof getImport>>, TError = unknown>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getImport>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getImport>>,
+          TError,
+          Awaited<ReturnType<typeof getImport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getImport>>, TError> }
+/** @summary 가져오기의 변경과 취소할 수 있는지 */
+export function useGetImport<TData = Awaited<ReturnType<typeof getImport>>, TError = unknown>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getImport>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getImport>>,
+          TError,
+          Awaited<ReturnType<typeof getImport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getImport>>, TError> }
+/** @summary 가져오기의 변경과 취소할 수 있는지 */
+export function useGetImport<TData = Awaited<ReturnType<typeof getImport>>, TError = unknown>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getImport>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getImport>>, TError> }
+/** @summary 가져오기의 변경과 취소할 수 있는지 */
+export function useGetImport<TData = Awaited<ReturnType<typeof getImport>>, TError = unknown>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getImport>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getImport>>, TError> } {
+
+  const queryOptions = getGetImportQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getImport>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getUndoImportUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/imports/${id}`
+}
+
+/**
+ * @summary 가져오기를 취소해 기록을 이전으로 되돌린다.
+ */
+export const undoImport = async (id: number, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getUndoImportUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getUndoImportMutationKey = () => ['undoImport'] as const;
+
+export const getUndoImportMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof undoImport>>, TError,UndoImportMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof undoImport>>, TError,UndoImportMutationVariables, TContext> => {
+
+const mutationKey = getUndoImportMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof undoImport>>, UndoImportMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  undoImport(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UndoImportMutationResult = NonNullable<Awaited<ReturnType<typeof undoImport>>>
+
+    export type UndoImportMutationError = unknown
+    export type UndoImportMutationVariables = {id: number}
+
+    /** @summary 가져오기를 취소해 기록을 이전으로 되돌린다. */
+export const useUndoImport = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof undoImport>>, TError,UndoImportMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof undoImport>>,
+        TError,
+        UndoImportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUndoImportMutationOptions(options), queryClient);
     }

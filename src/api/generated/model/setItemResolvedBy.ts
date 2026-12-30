@@ -11,6 +11,7 @@ export type SetItemResolvedBy = typeof SetItemResolvedBy[keyof typeof SetItemRes
 export const SetItemResolvedBy = {
   EXPLICIT: 'EXPLICIT',
   GROUP: 'GROUP',
-  DEFAULT: 'DEFAULT',
   ANSWER: 'ANSWER',
+  USER_RULE: 'USER_RULE',
+  DEFAULT: 'DEFAULT',
 } as const;

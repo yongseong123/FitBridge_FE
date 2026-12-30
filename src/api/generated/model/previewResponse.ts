@@ -7,6 +7,7 @@
 import type { ParsedDocument } from './parsedDocument';
 import type { QuestionItem } from './questionItem';
 import type { Session } from './session';
+import type { SessionChange } from './sessionChange';
 import type { Week } from './week';
 
 export interface PreviewResponse {
@@ -15,5 +16,6 @@ export interface PreviewResponse {
   sessions: Session[];
   questions: QuestionItem[];
   weeks: Week[];
+  changes: SessionChange[];
   unassignedLineCount: number;
 }

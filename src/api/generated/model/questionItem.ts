@@ -7,6 +7,7 @@
 import type { Choice } from './choice';
 import type { LineRef } from './lineRef';
 import type { QuestionItemType } from './questionItemType';
+import type { RuleScope } from './ruleScope';
 
 export interface QuestionItem {
   questionKey: string;
@@ -16,4 +17,6 @@ export interface QuestionItem {
   choices: Choice[];
   /** @nullable */
   selected: string | null;
+  selectedByRule: boolean;
+  rule: RuleScope | null;
 }

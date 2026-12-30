@@ -11,7 +11,7 @@ export interface PreviewRequest {
   referenceDate: string;
   /**
      * @minItems 1
-     * @maxItems 1
+     * @maxItems 10
      */
   documents: Document[];
   answers: Answer[];

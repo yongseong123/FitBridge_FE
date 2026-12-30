@@ -7,6 +7,9 @@
 import type { SetItem } from './setItem';
 
 export interface ExerciseItem {
+  documentId: string;
   name: string;
+  /** @nullable */
+  standardName: string | null;
   sets: SetItem[];
 }
