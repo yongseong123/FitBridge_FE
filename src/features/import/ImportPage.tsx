@@ -95,7 +95,7 @@ function Result({ draft, result, onEdit, onStartOver }: ResultProps) {
             <button
               key={id}
               type="button"
-              className="min-h-12 px-2.5 font-medium whitespace-nowrap"
+              className="min-h-12 px-2 font-medium whitespace-nowrap min-[360px]:px-2.5"
               onClick={() => document.getElementById(id)?.scrollIntoView()}
             >
               {label}
