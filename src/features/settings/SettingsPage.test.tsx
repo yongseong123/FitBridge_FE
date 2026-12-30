@@ -1,0 +1,102 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
+import { beforeEach, expect, test } from 'vitest'
+import type { Rule, RuleRequest, RuleUpdateRequest } from '../../api/generated/model/index.ts'
+import { renderApp, signIn } from '../../test/render.tsx'
+import { server } from '../../test/server.ts'
+
+const updatedAt = '2026-12-30T03:00:00Z'
+let rules: Rule[]
+
+beforeEach(() => {
+  signIn()
+  rules = [
+    { id: 1, ruleType: 'NUMBER_ORDER', scopeKey: 'N N N', choice: 'WEIGHT_REPS_SETS', version: 1, updatedAt },
+    { id: 2, ruleType: 'EXERCISE_ALIAS', scopeKey: '벤치', choice: '벤치프레스', version: 4, updatedAt },
+  ]
+  server.use(
+    http.get('*/api/v1/me', () => HttpResponse.json({ displayName: '테스트' })),
+    http.get('*/api/v1/rules', () => HttpResponse.json({ rules })),
+    http.delete('*/api/v1/rules/:id', ({ params }) => {
+      rules = rules.filter((rule) => rule.id !== Number(params.id))
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+})
+
+test('저장한 규칙을 예시로 보여주고 지운다', async () => {
+  renderApp('/settings')
+
+  expect(await screen.findByText('60 10 3')).toBeDefined()
+  expect(screen.getByText('중량, 횟수, 세트')).toBeDefined()
+  fireEvent.click(screen.getByRole('button', { name: '60 10 3 규칙 지우기' }))
+
+  expect(await screen.findByText(/저장한 규칙이 없습니다/)).toBeDefined()
+})
+
+test('별칭을 추가하고, 이미 있으면 알린다', async () => {
+  server.use(
+    http.post('*/api/v1/rules', async ({ request }) => {
+      const body = (await request.json()) as RuleRequest
+      if (rules.some((rule) => rule.scopeKey === body.scopeKey)) {
+        return HttpResponse.json({ code: 'RULE_ALREADY_EXISTS' }, { status: 409 })
+      }
+      rules = [...rules, { ...body, id: 3, version: 1, updatedAt }]
+      return HttpResponse.json(rules.at(-1), { status: 201 })
+    }),
+  )
+  renderApp('/settings')
+  const add = (name: string, standardName: string) => {
+    fireEvent.change(screen.getByLabelText('메모에 적는 이름'), { target: { value: name } })
+    fireEvent.change(screen.getByLabelText('표준 이름'), { target: { value: standardName } })
+    fireEvent.click(screen.getByRole('button', { name: '별칭 추가' }))
+  }
+  await screen.findByLabelText('메모에 적는 이름')
+
+  add('벤치', '벤치프레스')
+  expect((await screen.findByRole('alert')).textContent).toContain('이미 별칭이 있는 이름입니다')
+
+  add('데드', '데드리프트')
+  expect(await screen.findByText('데드리프트')).toBeDefined()
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('별칭을 고칠 때 불러온 버전을 함께 보낸다', async () => {
+  const updates: RuleUpdateRequest[] = []
+  server.use(
+    http.put('*/api/v1/rules/2', async ({ request }) => {
+      const body = (await request.json()) as RuleUpdateRequest
+      updates.push(body)
+      rules = rules.map((rule) => (rule.id === 2 ? { ...rule, choice: body.choice, version: 5 } : rule))
+      return HttpResponse.json(rules[1])
+    }),
+  )
+  renderApp('/settings')
+
+  fireEvent.click(await screen.findByRole('button', { name: '벤치 별칭 고치기' }))
+  fireEvent.change(screen.getByLabelText('벤치의 표준 이름'), { target: { value: '바벨 벤치프레스' } })
+  fireEvent.click(screen.getByRole('button', { name: '저장' }))
+
+  expect(await screen.findByText('바벨 벤치프레스')).toBeDefined()
+  expect(updates).toEqual([{ choice: '바벨 벤치프레스', version: 4 }])
+})
+
+test('계정 삭제는 되돌릴 수 없다고 알리고 확인한 뒤에만 보낸다', async () => {
+  let deleted = false
+  server.use(
+    http.delete('*/api/v1/me', () => {
+      deleted = true
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  renderApp('/settings')
+
+  fireEvent.click(await screen.findByRole('button', { name: '계정 삭제하기' }))
+  expect(screen.getByText(/되돌릴 수 없습니다/)).toBeDefined()
+  expect(deleted).toBe(false)
+  fireEvent.click(screen.getByRole('button', { name: '모두 지우고 계정 삭제하기' }))
+
+  await waitFor(() => expect(deleted).toBe(true))
+  expect(await screen.findByRole('heading', { level: 1, name: /붙여넣기만 하세요/ })).toBeDefined()
+  expect(await screen.findByRole('link', { name: 'Google로 로그인' })).toBeDefined()
+})
