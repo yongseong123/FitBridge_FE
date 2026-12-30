@@ -40,7 +40,8 @@ export function useImportDraft(session: Session) {
   const [result, setResult] = useState<Result | null>(null)
   /** 고칠 줄. 입력 화면이 열리면 이 줄을 선택한다. */
   const [lineToEdit, setLineToEdit] = useState<LineRef | null>(null)
-  const [savedCount, setSavedCount] = useState<number | null>(null)
+  /** 저장한 기록 수. 그때의 로그인이 끝나면 다음 사람에게 보여주지 않는다. */
+  const [saved, setSaved] = useState<{ count: number; signIns: number } | null>(null)
   const request = usePreviewImport()
 
   const active = memos.find((memo) => memo.documentId === activeId) ?? memos[0]
@@ -81,7 +82,7 @@ export function useImportDraft(session: Session) {
   }
 
   function interpret(onSuccess: () => void) {
-    setSavedCount(null)
+    setSaved(null)
     setLineToEdit(null)
     // 메모를 고치면 줄이 밀려 앞의 답이 다른 줄에 적용될 수 있다. 형태로 묻는 질문의 답만 남긴다.
     send({ referenceDate: today(), documents }, unchanged ? answers : reusableAnswers(), onSuccess)
@@ -100,7 +101,7 @@ export function useImportDraft(session: Session) {
       return
     }
     const { [questionKey]: _previous, ...others } = answers
-    setSavedCount(null)
+    setSaved(null)
     send(sent, choice === null ? others : { ...others, [questionKey]: choice })
   }
 
@@ -113,7 +114,7 @@ export function useImportDraft(session: Session) {
 
   /** 저장하거나 저장을 취소해서 저장된 기록이 바뀌었을 때, 결과를 다시 비교한다. */
   function compareAgain() {
-    setSavedCount(null)
+    setSaved(null)
     if (result !== null) {
       resend()
     }
@@ -163,7 +164,7 @@ export function useImportDraft(session: Session) {
     setAnswers({})
     setResult(null)
     setLineToEdit(null)
-    setSavedCount(null)
+    setSaved(null)
     request.reset()
   }
 
@@ -184,8 +185,9 @@ export function useImportDraft(session: Session) {
     error: request.isError ? request.error : null,
     resetError: request.reset,
     lineToEdit,
-    savedCount,
-    setSavedCount,
+    savedCount:
+      saved !== null && session.status === 'signedIn' && saved.signIns === session.signIns ? saved.count : null,
+    setSavedCount: (count: number) => setSaved({ count, signIns: session.signIns }),
     setContent,
     setActiveId,
     addMemos,

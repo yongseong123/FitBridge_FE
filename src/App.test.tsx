@@ -53,6 +53,21 @@ test('다른 탭에서 로그인하면 이 탭도 로그인하고 메모는 그�
   otherTab.close()
 })
 
+test('새 탭에서 로그인한 뒤 로그아웃하면 로그인했다는 안내를 지운다', async () => {
+  signIn()
+  renderApp()
+  await screen.findAllByRole('navigation', { name: '주 메뉴' })
+  const memoTab = new BroadcastChannel('fitbridge')
+  memoTab.postMessage('memo-waiting')
+  expect(await screen.findByText(/메모를 붙여넣은 탭으로 돌아가면/)).toBeDefined()
+
+  memoTab.postMessage('signed-out')
+
+  expect(await screen.findByRole('link', { name: 'Google로 로그인' })).toBeDefined()
+  expect(screen.queryByText(/메모를 붙여넣은 탭으로 돌아가면/)).toBeNull()
+  memoTab.close()
+})
+
 test('로그인에 실패하고 돌아오면 알린다', async () => {
   renderApp('/?login=failed')
 

@@ -51,5 +51,6 @@ export function useLoginTabs(status: SessionStatus, hasMemo: boolean): boolean {
     }
   }, [status])
 
-  return memoWaiting
+  // 로그아웃하면 이어서 저장할 수 없으므로 알리지 않는다.
+  return memoWaiting && status === 'signedIn'
 }

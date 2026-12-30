@@ -371,6 +371,22 @@ test('로그인하지 않으면 저장하는 대신 로그인하는 방법을 �
   expect(save.getByRole('link', { name: /Google로 로그인/ }).getAttribute('target')).toBe('_blank')
 })
 
+test('다른 탭에서 로그아웃하면 저장했다는 안내를 지운다', async () => {
+  compared({})
+  acceptCommit()
+  await showResult()
+  fireEvent.click(await screen.findByRole('button', { name: '기록 1개 저장하기' }))
+  expect(await screen.findByText('기록 1개를 저장했습니다.')).toBeDefined()
+
+  const otherTab = new BroadcastChannel('fitbridge')
+  otherTab.postMessage('signed-out')
+
+  const save = within(screen.getByRole('region', { name: '기록 저장' }))
+  expect(await save.findByRole('link', { name: /Google로 로그인/ })).toBeDefined()
+  expect(screen.queryByText('기록 1개를 저장했습니다.')).toBeNull()
+  otherTab.close()
+})
+
 test('새 기록을 저장할 때 화면에 보인 답과 그날의 기록 번호를 함께 보낸다', async () => {
   compared({})
   const commits = acceptCommit()
