@@ -91,7 +91,7 @@ test('계정 삭제는 되돌릴 수 없다고 알리고 확인한 뒤에만 보
   )
   renderApp('/settings')
 
-  expect(await screen.findByText(/백업을 따로 보관하지 않아 다시 살릴 수 없습니다/)).toBeDefined()
+  expect(await screen.findByText(/장애에 대비한 백업에는 남아 있다가, 30일이 지난 백업부터/)).toBeDefined()
   fireEvent.click(screen.getByRole('button', { name: '계정 삭제하기' }))
   expect(screen.getByText(/되돌릴 수 없습니다/)).toBeDefined()
   expect(deleted).toBe(false)
