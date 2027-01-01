@@ -18,6 +18,8 @@ const NOTATION_EXAMPLE: Record<string, string> = {
   'N×N×N': '60×10×3',
   'N×N×W': '5×5×100',
   'W N×N': '60kg 10×3',
+  'N×N(,N)+': '60×10, 8, 6',
+  'W~W R': '60→70→80kg 10회',
 }
 
 const CHOICE_LABEL: Record<string, string> = {
@@ -33,9 +35,13 @@ const CHOICE_LABEL: Record<string, string> = {
   REPS_SETS_WEIGHT: '횟수, 세트, 중량',
   WEIGHT_REPS_SETS: '중량, 횟수, 세트',
   WEIGHT_SETS_REPS: '중량, 세트, 횟수',
+  EACH_WEIGHT: '중량마다 한 세트',
+  LAST_WEIGHT: '마지막 중량만',
+  NEW: '새 종목',
+  PREVIOUS: '앞 종목의 세트',
 }
 
-/** 모르는 형태나 답이 오면 숨기지 않고 받은 값을 그대로 보여준다. */
+/** 처음 보는 이름의 규칙은 그 이름을 보여준다. 모르는 형태나 답이 와도 숨기지 않고 받은 값을 그대로 보여준다. */
 export function describeRule({ scopeKey, choice }: Rule): { notation: string; reading: string } {
   return { notation: NOTATION_EXAMPLE[scopeKey] ?? scopeKey, reading: CHOICE_LABEL[choice] ?? choice }
 }

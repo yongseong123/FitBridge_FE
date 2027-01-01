@@ -34,6 +34,22 @@ test('저장한 규칙을 예시로 보여주고 지운다', async () => {
   expect(await screen.findByText(/저장한 규칙이 없습니다/)).toBeDefined()
 })
 
+test('새로 지원한 표기와 처음 보는 이름의 규칙도 알아볼 수 있게 보여준다', async () => {
+  rules = [
+    { id: 3, ruleType: 'NUMBER_ORDER', scopeKey: 'W~W R', choice: 'EACH_WEIGHT', version: 0, updatedAt },
+    { id: 4, ruleType: 'NUMBER_ORDER', scopeKey: 'N×N(,N)+', choice: 'WEIGHT_THEN_REPS', version: 0, updatedAt },
+    { id: 5, ruleType: 'NEW_EXERCISE', scopeKey: '막판스퍼트', choice: 'PREVIOUS', version: 0, updatedAt },
+  ]
+  renderApp('/settings')
+
+  const items = (await screen.findAllByRole('button', { name: /규칙 지우기$/ })).map((button) => button.closest('li')?.textContent)
+  expect(items).toEqual([
+    expect.stringContaining('60→70→80kg 10회중량마다 한 세트'),
+    expect.stringContaining('60×10, 8, 6맨 앞은 중량, 나머지는 세트별 횟수'),
+    expect.stringContaining('막판스퍼트앞 종목의 세트'),
+  ])
+})
+
 test('별칭을 추가하고, 이미 있으면 알린다', async () => {
   server.use(
     http.post('*/api/v1/rules', async ({ request }) => {

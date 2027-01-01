@@ -11,6 +11,7 @@ export type RuleScopeRuleType = typeof RuleScopeRuleType[keyof typeof RuleScopeR
 export const RuleScopeRuleType = {
   SLASH_MEANING: 'SLASH_MEANING',
   NUMBER_ORDER: 'NUMBER_ORDER',
+  NEW_EXERCISE: 'NEW_EXERCISE',
   EXERCISE_ALIAS: 'EXERCISE_ALIAS',
   EXERCISE_BODY_PART: 'EXERCISE_BODY_PART',
 } as const;

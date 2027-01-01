@@ -11,6 +11,7 @@ export type RuleRequestRuleType = typeof RuleRequestRuleType[keyof typeof RuleRe
 export const RuleRequestRuleType = {
   SLASH_MEANING: 'SLASH_MEANING',
   NUMBER_ORDER: 'NUMBER_ORDER',
+  NEW_EXERCISE: 'NEW_EXERCISE',
   EXERCISE_ALIAS: 'EXERCISE_ALIAS',
   EXERCISE_BODY_PART: 'EXERCISE_BODY_PART',
 } as const;
