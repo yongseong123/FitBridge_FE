@@ -5,10 +5,10 @@ import { useCommitImport } from '../../api/generated/endpoints/index.ts'
 import type { CommitRequest, PreviewResponse, Session, SessionChange } from '../../api/generated/model/index.ts'
 import { buttonClass, textButtonClass } from '../../components/button.ts'
 import Notice from '../../components/Notice.tsx'
-import { sessionsToReview } from './blocks.ts'
+import { linesLeftOut, sessionsToReview } from './blocks.ts'
 import { type Choice, isSaved, toDecision } from './decisions.ts'
 import DifferentSession from './DifferentSession.tsx'
-import { commitErrorMessage } from './preview.ts'
+import { commitErrorMessage, lineId } from './preview.ts'
 import SessionName from './SessionName.tsx'
 import type { ImportDraft } from './useImportDraft.ts'
 
@@ -27,6 +27,9 @@ export default function SaveForm({ draft, result }: Props) {
   const [choices, setChoices] = useState<Record<string, Choice>>({})
   /** 응답을 받지 못해 같은 내용을 다시 보낼 때는 같은 번호를 써서 두 번 저장되지 않게 한다. */
   const lastRequest = useRef<{ content: string; requestId: string } | null>(null)
+
+  /** 빠지는 줄을 알린 뒤 저장할지 묻고 있는지 */
+  const [asking, setAsking] = useState(false)
 
   const toReview = sessionsToReview(result)
   const sessions = new Map(result.sessions.map((session) => [session.sessionKey, session]))
@@ -51,16 +54,22 @@ export default function SaveForm({ draft, result }: Props) {
 
   function choose(change: SessionChange, choice: Choice) {
     commit.reset()
+    setAsking(false)
     setChoices({ ...choices, [change.sessionKey]: choice })
   }
 
   const decisions = savable.flatMap(({ change }) => toDecision(change, choiceOf(change)))
   const targets = decisions.flatMap((decision) => decision.targetSessionId ?? [])
   const duplicated = new Set(targets).size < targets.length
+  const leftOut = linesLeftOut(result, decisions.map((decision) => decision.sessionKey))
   const busy = commit.isPending || draft.pending || draft.error !== null
 
   function save() {
     if (draft.sent === null || busy) {
+      return
+    }
+    if (leftOut.length > 0 && !asking) {
+      setAsking(true)
       return
     }
     const content: Omit<CommitRequest, 'requestId'> = {
@@ -82,6 +91,7 @@ export default function SaveForm({ draft, result }: Props) {
           // 저장을 취소한 뒤 같은 내용을 다시 저장할 수 있도록 번호를 새로 만든다.
           lastRequest.current = null
           setChoices({})
+          setAsking(false)
           void queryClient.invalidateQueries()
           draft.compareAgain()
           draft.setSavedCount(response.changes.length)
@@ -166,6 +176,20 @@ export default function SaveForm({ draft, result }: Props) {
           </button>
         </Notice>
       )}
+      {savable.length > 0 && asking && leftOut.length > 0 && (
+        <Notice tone="info" className="mt-3">
+          <p>
+            읽지 못했거나 답하지 않은 줄 {leftOut.length}개는 저장되지 않습니다. 기록이라면 고친 뒤에 저장해 주세요.
+          </p>
+          <button
+            type="button"
+            className={textButtonClass}
+            onClick={() => document.getElementById(lineId(leftOut[0]))?.scrollIntoView({ block: 'center' })}
+          >
+            빠지는 줄 보기
+          </button>
+        </Notice>
+      )}
       {savable.length > 0 && (
         <button
           type="button"
@@ -178,7 +202,9 @@ export default function SaveForm({ draft, result }: Props) {
             ? '저장하는 중'
             : decisions.length === 0
               ? '저장할 기록을 골라 주세요'
-              : `기록 ${decisions.length}개 저장하기`}
+              : asking && leftOut.length > 0
+                ? `이 줄들을 빼고 기록 ${decisions.length}개 저장하기`
+                : `기록 ${decisions.length}개 저장하기`}
         </button>
       )}
     </>

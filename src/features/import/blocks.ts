@@ -69,6 +69,20 @@ export function sessionsToReview(result: PreviewResponse): Set<string> {
   )
 }
 
+/**
+ * 이 기록들을 저장할 때 빠지는 줄. 기록을 하나도 읽지 못한 날짜도 통째로 빠지므로 함께 센다.
+ * 다른 날짜의 줄은 지금 저장하는 것과 상관없으므로 세지 않는다.
+ */
+export function linesLeftOut(result: PreviewResponse, sessionKeys: string[]): LineRef[] {
+  return result.documents.flatMap((document) =>
+    splitBlocks(document, result.sessions)
+      .filter(({ sessions }) => sessions.length === 0 || sessions.some(({ sessionKey }) => sessionKeys.includes(sessionKey)))
+      .flatMap((block) => block.lines)
+      .filter((line) => line.verdict === 'UNPARSED' || line.verdict === 'REVIEW')
+      .map((line) => ({ documentId: document.documentId, number: line.number })),
+  )
+}
+
 export type SourceLine = LineRef & { text: string; heading: string | null }
 
 /** 질문이 적용될 줄에 원문과 그 위의 날짜 줄을 붙인다. */

@@ -13,6 +13,8 @@ export interface SavedSetItem {
   reps: number | null;
   /** @nullable */
   durationSeconds: number | null;
+  /** @nullable */
+  distanceMeters: number | null;
   weight: WeightItem | null;
   warmup: boolean;
 }

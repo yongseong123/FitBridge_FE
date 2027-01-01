@@ -1,4 +1,6 @@
-import type { BodyPartTotal, PeriodTotal, ReportResponse } from '../../api/generated/model/index.ts'
+import type { PeriodTotal, ReportResponse } from '../../api/generated/model/index.ts'
+import { BODY_PARTS } from '../../components/bodyParts.ts'
+import BodyPartPicker from '../../components/BodyPartPicker.tsx'
 import { cn } from '../../components/cn.ts'
 import { formatMonth, formatPeriod } from '../../components/date.ts'
 import PlateMonth from '../../components/PlateMonth.tsx'
@@ -12,16 +14,6 @@ import TopWeights from './TopWeights.tsx'
 import TrendColumns from './TrendColumns.tsx'
 
 type Props = { report: ReportResponse; metric: Metric }
-
-const BODY_PARTS: Record<NonNullable<BodyPartTotal['bodyPart']>, string> = {
-  CHEST: '가슴',
-  BACK: '등',
-  LEGS: '하체',
-  SHOULDERS: '어깨',
-  ARMS: '팔',
-  CORE: '코어',
-  CARDIO: '유산소',
-}
 
 const gridClass = 'grid gap-x-16 gap-y-14 lg:grid-cols-2'
 
@@ -132,6 +124,7 @@ function BodyParts({ report, metric }: Props) {
   const { label, unit } = metricOf(metric)
   const known = report.bodyParts.filter(({ bodyPart }) => bodyPart !== null)
   const unknown = report.bodyParts.filter(({ bodyPart }) => bodyPart === null)
+  const unknownExercises = report.exercises.filter(({ bodyPart }) => bodyPart === null)
   return (
     <ChartSection
       title={`부위별 ${label}`}
@@ -146,6 +139,20 @@ function BodyParts({ report, metric }: Props) {
           value: total[metric],
         }))}
       />
+      {unknownExercises.length > 0 && (
+        <details className="mt-3">
+          <summary className="min-h-11 cursor-pointer content-center text-muted">
+            부위를 모르는 종목 {unknownExercises.length}개의 부위 정하기
+          </summary>
+          <ul className="mt-2 space-y-4">
+            {unknownExercises.map(({ name }) => (
+              <li key={name}>
+                <BodyPartPicker exercise={name} />
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </ChartSection>
   )
 }

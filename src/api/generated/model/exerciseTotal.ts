@@ -4,9 +4,12 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
+import type { ExerciseTotalBodyPart } from './exerciseTotalBodyPart';
 
 export interface ExerciseTotal {
   name: string;
+  /** @nullable */
+  bodyPart: ExerciseTotalBodyPart;
   successfulSets: number;
   successfulReps: number;
   volumeKg: number;

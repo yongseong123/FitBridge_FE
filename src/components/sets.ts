@@ -6,6 +6,7 @@ function describeSet(set: SavedSetItem): string {
     set.warmup ? '워밍업' : null,
     set.weight === null ? null : `${set.weight.value}${set.weight.unit.toLowerCase()}`,
     set.reps === null ? null : `${set.reps}회`,
+    set.distanceMeters === null ? null : describeDistance(set.distanceMeters),
     set.durationSeconds === null ? null : describeDuration(set.durationSeconds),
     set.outcome === 'FAILURE' ? '실패' : set.outcome === 'UNKNOWN' ? '결과 모름' : null,
   ]
@@ -22,6 +23,11 @@ function describeDuration(seconds: number): string {
     .filter(([value]) => value > 0)
     .map(([value, unit]) => `${value}${unit}`)
     .join(' ')
+}
+
+/** 적힌 미터 값을 1km부터 km로 줄여 적는다. 값은 바꾸지 않는다. */
+function describeDistance(meters: number): string {
+  return meters >= 1000 ? `${meters / 1000}km` : `${meters}m`
 }
 
 /** 이어진 같은 세트를 묶어 적는다. 예: 60kg 10회 3세트, 60kg 8회 */

@@ -1,5 +1,5 @@
 import { ApiError } from '../../api/client.ts'
-import type { ParsedLineVerdict, QuestionItem } from '../../api/generated/model/index.ts'
+import type { LineRef, ParsedLineVerdict, QuestionItem } from '../../api/generated/model/index.ts'
 
 export const VERDICT_LABEL: Record<ParsedLineVerdict, string> = {
   READY: '읽은 줄',
@@ -18,6 +18,11 @@ export const VERDICT_COLOR: Record<ParsedLineVerdict, string> = {
 /** 원문의 줄에서 질문으로 옮길 때 쓰는 이름 */
 export function questionId(questionKey: string): string {
   return `question-${questionKey}`
+}
+
+/** 저장에서 빠지는 줄을 원문에서 찾을 때 쓰는 이름 */
+export function lineId({ documentId, number }: LineRef): string {
+  return `line-${documentId}-${number}`
 }
 
 export type Answers = Record<string, string>

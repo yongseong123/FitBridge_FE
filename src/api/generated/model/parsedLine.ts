@@ -16,4 +16,5 @@ export interface ParsedLine {
   reason: Reason | null;
   /** @nullable */
   questionKey: string | null;
+  leftOut: string[];
 }

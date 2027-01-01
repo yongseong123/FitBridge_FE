@@ -22,6 +22,7 @@ const latPulldown: SetItem = {
   outcome: 'SUCCESS',
   reps: 12,
   durationSeconds: null,
+  distanceMeters: null,
   weight: { value: 45, unit: 'KG' },
   warmup: true,
   resolvedBy: 'DEFAULT',
@@ -32,6 +33,7 @@ const pullUps: SetItem[] = [7, 6, 5].map((reps) => ({
   outcome: 'SUCCESS',
   reps,
   durationSeconds: null,
+  distanceMeters: null,
   weight: null,
   warmup: false,
   resolvedBy: 'ANSWER',
@@ -45,17 +47,17 @@ function response(answered: boolean): PreviewResponse {
       {
         documentId: 'memo-1',
         lines: [
-          { number: 1, text: '2025-12-23 등', kind: 'DATE', verdict: 'READY', reason: null, questionKey: null },
-          { number: 2, text: '워밍업 랫풀다운 45 12회', kind: 'SET', verdict: 'READY', reason: null, questionKey: null },
+          { number: 1, text: '2025-12-23 등', kind: 'DATE', verdict: 'READY', reason: null, questionKey: null, leftOut: [] },
+          { number: 2, text: '워밍업 랫풀다운 45 12회', kind: 'SET', verdict: 'READY', reason: null, questionKey: null, leftOut: [] },
           answered
-            ? { number: 3, text: '풀업 7/6/5', kind: 'SET', verdict: 'READY', reason: null, questionKey: null }
+            ? { number: 3, text: '풀업 7/6/5', kind: 'SET', verdict: 'READY', reason: null, questionKey: null, leftOut: [] }
             : {
                 number: 3,
                 text: '풀업 7/6/5',
                 kind: 'SET',
                 verdict: 'REVIEW',
                 reason: { code: 'SLASH_MEANING', message: '숫자가 세트별 횟수인지 확인해야 합니다.' },
-                questionKey: SLASH,
+                questionKey: SLASH, leftOut: [],
               },
           {
             number: 4,
@@ -63,7 +65,7 @@ function response(answered: boolean): PreviewResponse {
             kind: 'SET',
             verdict: 'UNPARSED',
             reason: { code: 'UNKNOWN_NOTATION', message: '아직 지원하지 않는 표기입니다.' },
-            questionKey: null,
+            questionKey: null, leftOut: [],
           },
           {
             number: 5,
@@ -71,7 +73,7 @@ function response(answered: boolean): PreviewResponse {
             kind: 'REST',
             verdict: 'EXCLUDED',
             reason: { code: 'REST', message: '휴식 시간은 운동 기록에 넣지 않습니다.' },
-            questionKey: null,
+            questionKey: null, leftOut: [],
           },
         ],
       },
@@ -82,8 +84,8 @@ function response(answered: boolean): PreviewResponse {
         date: '2025-12-23',
         sequence: 1,
         exercises: [
-          { documentId: 'memo-1', name: '랫풀다운', standardName: null, sets: [latPulldown] },
-          ...(answered ? [{ documentId: 'memo-1', name: '풀업', standardName: null, sets: pullUps }] : []),
+          { documentId: 'memo-1', name: '랫풀다운', standardName: null, bodyPart: 'BACK', titlePart: 'BACK', sets: [latPulldown] },
+          ...(answered ? [{ documentId: 'memo-1', name: '풀업', standardName: null, bodyPart: 'BACK' as const, titlePart: 'BACK' as const, sets: pullUps }] : []),
         ],
       },
     ],
@@ -318,6 +320,12 @@ test('메모 파일을 여러 개 넣어 함께 해석한다', async () => {
   ])
 })
 
+/** 저장 버튼을 누르고, 읽지 못한 줄이 빠진다는 안내를 확인한다. */
+async function save() {
+  fireEvent.click(await screen.findByRole('button', { name: '기록 1개 저장하기' }))
+  fireEvent.click(await screen.findByRole('button', { name: '이 줄들을 빼고 기록 1개 저장하기' }))
+}
+
 /** 로그인한 상태로, 모든 질문에 답한 결과와 저장된 기록의 비교를 돌려준다. */
 function compared(change: Partial<SessionChange>) {
   signIn()
@@ -375,14 +383,14 @@ test('다른 탭에서 로그아웃하면 저장했다는 안내를 지운다', 
   compared({})
   acceptCommit()
   await showResult()
-  fireEvent.click(await screen.findByRole('button', { name: '기록 1개 저장하기' }))
+  await save()
   expect(await screen.findByText('기록 1개를 저장했습니다.')).toBeDefined()
 
   const otherTab = new BroadcastChannel('fitbridge')
   otherTab.postMessage('signed-out')
 
-  const save = within(screen.getByRole('region', { name: '기록 저장' }))
-  expect(await save.findByRole('link', { name: /Google로 로그인/ })).toBeDefined()
+  const section = within(screen.getByRole('region', { name: '기록 저장' }))
+  expect(await section.findByRole('link', { name: /Google로 로그인/ })).toBeDefined()
   expect(screen.queryByText('기록 1개를 저장했습니다.')).toBeNull()
   otherTab.close()
 })
@@ -393,7 +401,7 @@ test('새 기록을 저장할 때 화면에 보인 답과 그날의 기록 번�
   await showResult()
 
   compared({ status: 'SAME', matchedSessionId: 10, existingSessionIds: [10] })
-  fireEvent.click(await screen.findByRole('button', { name: '기록 1개 저장하기' }))
+  await save()
 
   expect(await screen.findByText('기록 1개를 저장했습니다.')).toBeDefined()
   expect(commits).toHaveLength(1)
@@ -423,11 +431,10 @@ test('저장 응답을 받지 못하면 같은 번호로 다시 보내 두 번 �
       return new HttpResponse(null, { status: 502 })
     }),
   )
-  const button = await screen.findByRole('button', { name: '기록 1개 저장하기' })
 
-  fireEvent.click(button)
+  await save()
   expect((await screen.findByRole('alert')).textContent).toContain('저장했는지 확인하지 못했습니다')
-  fireEvent.click(await screen.findByRole('button', { name: '기록 1개 저장하기' }))
+  fireEvent.click(await screen.findByRole('button', { name: '이 줄들을 빼고 기록 1개 저장하기' }))
 
   await waitFor(() => expect(ids).toHaveLength(2))
   expect(ids[0]).toBe(ids[1])
@@ -451,7 +458,7 @@ test('고치려던 기록이 지워졌으면 알리고 다시 비교한다', asy
   compared({})
   server.use(http.post(COMMIT, () => HttpResponse.json({ code: 'NOT_FOUND' }, { status: 404 })))
 
-  fireEvent.click(screen.getByRole('button', { name: '기록 1개 저장하기' }))
+  await save()
 
   expect((await screen.findByRole('alert')).textContent).toContain('저장된 기록이 바뀌어 저장하지 않았습니다')
   expect(await screen.findByText('새 기록 1개')).toBeDefined()
@@ -461,10 +468,9 @@ test('저장한 뒤 다시 비교하지 못하면 저장 버튼 옆에서 알리
   compared({})
   acceptCommit()
   await showResult()
-  const save = await screen.findByRole('button', { name: '기록 1개 저장하기' })
   server.use(http.post(PREVIEW, () => new HttpResponse(null, { status: 502 }), { once: true }))
 
-  fireEvent.click(save)
+  await save()
 
   const section = within(screen.getByRole('region', { name: '기록 저장' }))
   const retry = await section.findByRole('button', { name: '결과 다시 받기' })
@@ -499,7 +505,7 @@ test('저장한 기록과 다르면 차이를 보여주고, 직접 고른 뒤에
   expect(screen.getByRole<HTMLButtonElement>('button', { name: '저장할 기록을 골라 주세요' }).disabled).toBe(true)
 
   fireEvent.click(choices.getByRole('radio', { name: '저장한 기록 고치기' }))
-  fireEvent.click(screen.getByRole('button', { name: '기록 1개 저장하기' }))
+  await save()
 
   await waitFor(() => expect(commits).toHaveLength(1))
   expect(commits[0].decisions).toEqual([
@@ -572,4 +578,59 @@ test('형태로 물은 답을 규칙으로 저장한다', async () => {
 
   expect(await question.findByText('다음 메모부터 이 답을 자동으로 적용합니다.')).toBeDefined()
   expect(rules).toMatchObject([{ ruleType: 'SLASH_MEANING', scopeKey: 'N(/N)+', choice: 'REPS_PER_SET' }])
+})
+
+test('읽지 못한 줄이 있으면 저장하기 전에 알리고, 고른 날짜에 없으면 바로 저장한다', async () => {
+  compared({})
+  const commits = acceptCommit()
+  await showResult()
+
+  fireEvent.click(await screen.findByRole('button', { name: '기록 1개 저장하기' }))
+
+  expect(screen.getByText(/읽지 못했거나 답하지 않은 줄 1개는 저장되지 않습니다/)).toBeDefined()
+  expect(commits).toHaveLength(0)
+  // 고른 것을 바꾸면 처음부터 다시 확인한다.
+  fireEvent.click(screen.getByRole('checkbox'))
+  fireEvent.click(screen.getByRole('checkbox'))
+  expect(screen.queryByText(/저장되지 않습니다/)).toBeNull()
+  await save()
+  expect(await screen.findByText('기록 1개를 저장했습니다.')).toBeDefined()
+  expect(commits).toHaveLength(1)
+})
+
+test('기록하지 않은 말과 거리를 보여주고, 제외한 줄도 고칠 수 있다', async () => {
+  const result = response(true)
+  result.documents[0].lines[1].leftOut = ['RPE 8', '(힘들었음)']
+  result.sessions[0].exercises[0].sets = [{ ...latPulldown, reps: null, weight: null, warmup: false, distanceMeters: 5500, durationSeconds: 1800 }]
+  server.use(http.post(PREVIEW, () => HttpResponse.json(result)))
+  await showResult()
+
+  expect(screen.getByText('저장하지 않는 말: RPE 8, (힘들었음)')).toBeDefined()
+  expect(screen.getByText('랫풀다운 5.5km 30분')).toBeDefined()
+  fireEvent.click(screen.getByRole('button', { name: '기록이면 고치기' }))
+  await waitFor(() => expect(memoInput().value.slice(memoInput().selectionStart, memoInput().selectionEnd)).toBe('휴식 90초'))
+})
+
+test('부위를 모르는 종목은 제목의 부위를 먼저 보여주고, 정하면 규칙으로 저장한다', async () => {
+  compared({})
+  const result = response(true)
+  result.sessions[0].exercises[0].bodyPart = null
+  const rules: unknown[] = []
+  server.use(
+    http.post(PREVIEW, () => HttpResponse.json(result)),
+    http.get('*/api/v1/rules', () => HttpResponse.json({ rules })),
+    http.post('*/api/v1/rules', async ({ request }) => {
+      const rule = { id: 1, version: 0, updatedAt: '2026-12-30T03:00:00Z', ...((await request.json()) as object) }
+      rules.push(rule)
+      return HttpResponse.json(rule, { status: 201 })
+    }),
+  )
+  await showResult()
+
+  const section = within(await screen.findByRole('region', { name: '부위를 모르는 종목 1개' }))
+  expect((await section.findByRole<HTMLSelectElement>('combobox')).value).toBe('BACK')
+  fireEvent.click(section.getByRole('button', { name: '랫풀다운의 부위 정하기' }))
+
+  expect(await section.findByText('통계에서 등에 모읍니다.')).toBeDefined()
+  expect(rules).toMatchObject([{ ruleType: 'EXERCISE_BODY_PART', scopeKey: '랫풀다운', choice: 'BACK' }])
 })

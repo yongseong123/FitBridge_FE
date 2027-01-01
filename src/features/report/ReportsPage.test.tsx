@@ -20,6 +20,7 @@ const week: ReportResponse = {
   ],
   exercises: Array.from({ length: 10 }, (_, index) => ({
     name: `종목 ${index + 1}`,
+    bodyPart: index === 0 ? null : 'CHEST',
     successfulSets: 10 - index,
     successfulReps: 10,
     volumeKg: (index + 1) * 100,
@@ -83,6 +84,7 @@ const workouts: WorkoutsResponse = {
             outcome: 'SUCCESS',
             reps: 10,
             durationSeconds: null,
+            distanceMeters: null,
             weight: { value: 60, unit: 'KG' },
             warmup: false,
           })),
@@ -93,6 +95,8 @@ const workouts: WorkoutsResponse = {
 }
 
 beforeEach(() => {
+  // 올해가 아닌 날짜에는 연도가 붙으므로, 해가 바뀌어도 결과가 같게 오늘을 정해 둔다.
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-30T12:00:00') })
   requests.length = 0
   signIn()
   const record = (request: Request) => requests.push(request.url.replace(/^.*\/api\/v1/, ''))
@@ -105,6 +109,7 @@ beforeEach(() => {
       record(request)
       return HttpResponse.json(month)
     }),
+    http.get('*/api/v1/rules', () => HttpResponse.json({ rules: [] })),
     http.get('*/api/v1/workouts', ({ request }) => {
       record(request)
       return HttpResponse.json(workouts)
@@ -112,7 +117,10 @@ beforeEach(() => {
   )
 })
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
 
 test('고른 날짜가 들어 있는 주의 합계, 빠진 항목, 저장한 기록을 보여준다', async () => {
   renderApp('/reports?period=week&date=2026-12-24')
@@ -144,6 +152,8 @@ test('주간은 최근 주의 추이와 부위, 종목, 한 세트의 횟수를 
   expect(texts(parts)).toEqual(['하체900kg', '가슴600kg', '부위를 모르는 종목1,000kg'])
   expect(texts(screen.getByRole('list', { name: '종목별 볼륨' }))[0]).toBe('종목 101,000kg')
   expect(screen.getByText('나머지 2종목 보기')).toBeDefined()
+  expect(screen.getByText('부위를 모르는 종목 1개의 부위 정하기')).toBeDefined()
+  expect(await screen.findByRole('button', { name: '종목 1의 부위 정하기', hidden: true })).toBeDefined()
   expect(screen.getByText('5회 이하').parentElement?.textContent).toContain('0세트')
   expect(screen.getByText('횟수가 없는 2세트는 뺐습니다.')).toBeDefined()
   expect(screen.queryByRole('slider')).toBeNull()

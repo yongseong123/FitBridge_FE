@@ -15,6 +15,7 @@ import QuestionList from './QuestionList.tsx'
 import ReadingBar from './ReadingBar.tsx'
 import SaveSection from './SaveSection.tsx'
 import type { ImportDraft } from './useImportDraft.ts'
+import UnknownBodyParts from './UnknownBodyParts.tsx'
 import { RESULT_VIEW } from './view.ts'
 import WeeklyTotals from './WeeklyTotals.tsx'
 
@@ -139,6 +140,7 @@ function Result({ draft, result, onEdit, onStartOver }: ResultProps) {
             unassignedLineCount={result.unassignedLineCount}
             hasLinesToFix={lines.some((line) => line.verdict === 'REVIEW' || line.verdict === 'UNPARSED')}
           />
+          <UnknownBodyParts sessions={result.sessions} canSaveRules={status === 'signedIn'} />
           <SaveSection draft={draft} result={result} onStartOver={onStartOver} />
         </div>
         <div className="mt-14 lg:col-start-1 lg:row-start-1 lg:mt-4">

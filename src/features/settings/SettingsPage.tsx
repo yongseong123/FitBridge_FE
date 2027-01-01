@@ -16,6 +16,7 @@ import { sectionTitleClass, titleClass } from '../../components/layout.ts'
 import Notice from '../../components/Notice.tsx'
 import QueryState from '../../components/QueryState.tsx'
 import AliasList from './AliasList.tsx'
+import BodyPartList from './BodyPartList.tsx'
 import { describeRule } from './notation.ts'
 
 /** 저장한 표기 규칙과 종목 별칭, 계정 */
@@ -27,13 +28,19 @@ export default function SettingsPage({ onLeave }: { onLeave: () => void }) {
       <QueryState isPending={rules.isPending} isError={rules.isError} onRetry={() => void rules.refetch()} />
       {rules.isSuccess && (
         <>
-          <NotationRules rules={rules.data.rules.filter((rule) => rule.ruleType !== 'EXERCISE_ALIAS')} />
+          <NotationRules rules={rules.data.rules.filter((rule) => !isForExercise(rule))} />
           <AliasList aliases={rules.data.rules.filter((rule) => rule.ruleType === 'EXERCISE_ALIAS')} />
+          <BodyPartList rules={rules.data.rules.filter((rule) => rule.ruleType === 'EXERCISE_BODY_PART')} />
         </>
       )}
       <Account onLeave={onLeave} />
     </div>
   )
+}
+
+/** 표기의 뜻이 아니라 종목에 붙인 규칙인지 */
+function isForExercise({ ruleType }: Rule): boolean {
+  return ruleType === 'EXERCISE_ALIAS' || ruleType === 'EXERCISE_BODY_PART'
 }
 
 function NotationRules({ rules }: { rules: Rule[] }) {

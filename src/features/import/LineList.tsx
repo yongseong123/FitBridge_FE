@@ -5,7 +5,7 @@ import { formatFullDate } from '../../components/date.ts'
 import { sectionTitleClass } from '../../components/layout.ts'
 import { describeSets, exerciseLabel } from '../../components/sets.ts'
 import { lineKey, readingsByLine, splitBlocks, type Reading } from './blocks.ts'
-import { VERDICT_LABEL } from './preview.ts'
+import { lineId, VERDICT_LABEL } from './preview.ts'
 
 type Props = {
   documents: ParsedDocument[]
@@ -32,6 +32,7 @@ export default function LineList({ documents, sessions, nameOf, onEditLine, onSh
               block.lines.map((line) => (
                 <Row
                   key={line.number}
+                  id={lineId({ documentId: document.documentId, number: line.number })}
                   line={line}
                   readings={readings.get(lineKey(document.documentId, line.number)) ?? []}
                   // 연도를 적지 않은 날짜를 몇 년으로 읽었는지 알 수 있게 한다.
@@ -49,6 +50,7 @@ export default function LineList({ documents, sessions, nameOf, onEditLine, onSh
 }
 
 type RowProps = {
+  id: string
   line: ParsedLine
   readings: Reading[]
   date: string | null
@@ -63,12 +65,12 @@ const MARK: Record<ParsedLineVerdict, string> = {
   EXCLUDED: 'font-medium text-muted',
 }
 
-function Row({ line, readings, date, onEdit, onShowQuestion }: RowProps) {
-  const { kind, number, questionKey, reason, text, verdict } = line
+function Row({ id, line, readings, date, onEdit, onShowQuestion }: RowProps) {
+  const { kind, leftOut, number, questionKey, reason, text, verdict } = line
   // 날짜로 읽은 줄은 묶음의 제목처럼 보여준다. 읽지 못한 날짜 줄은 다른 줄처럼 표시한다.
   const heading = kind === 'DATE' && verdict === 'READY'
   return (
-    <li className={cn('flex gap-3 py-1.5 md:gap-4', heading && 'pt-9 first:pt-1.5')}>
+    <li id={id} className={cn('flex gap-3 py-1.5 md:gap-4', heading && 'pt-9 first:pt-1.5')}>
       <span className="w-6 shrink-0 text-right text-sm leading-8 text-muted tabular-nums">{number}</span>
       <div className="min-w-0 flex-1 xl:grid xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] xl:gap-6">
         <p className="text-lg leading-8 font-bold tracking-tight whitespace-pre-wrap md:text-[1.375rem] md:leading-8">
@@ -82,10 +84,18 @@ function Row({ line, readings, date, onEdit, onShowQuestion }: RowProps) {
           ) : (
             readings.map((reading, index) => <ReadingText key={`${index}:${reading.name}`} reading={reading} />)
           )}
+          {leftOut.length > 0 && (
+            <p className="text-sm text-muted">저장하지 않는 말: {leftOut.join(', ')}</p>
+          )}
           {date !== null && <p className="text-[0.95rem] text-muted xl:pt-1">{formatFullDate(date)}</p>}
           {verdict === 'UNPARSED' && (
             <button type="button" className={textButtonClass} onClick={onEdit}>
               이 줄 고치기
+            </button>
+          )}
+          {verdict === 'EXCLUDED' && text.trim() !== '' && (
+            <button type="button" className={cn(textButtonClass, 'text-sm')} onClick={onEdit}>
+              기록이면 고치기
             </button>
           )}
           {verdict === 'REVIEW' && questionKey !== null && (

@@ -81,6 +81,31 @@ test('별칭을 고칠 때 불러온 버전을 함께 보낸다', async () => {
   expect(updates).toEqual([{ choice: '바벨 벤치프레스', version: 4 }])
 })
 
+test('종목의 부위를 표기 규칙과 따로 보여주고, 바꾸거나 지운다', async () => {
+  rules = [{ id: 9, ruleType: 'EXERCISE_BODY_PART', scopeKey: '특수기구', choice: 'CHEST', version: 2, updatedAt }]
+  const updates: RuleUpdateRequest[] = []
+  server.use(
+    http.put('*/api/v1/rules/9', async ({ request }) => {
+      const body = (await request.json()) as RuleUpdateRequest
+      updates.push(body)
+      rules = [{ ...rules[0], choice: body.choice, version: 3 }]
+      return HttpResponse.json(rules[0])
+    }),
+  )
+  renderApp('/settings')
+
+  const part = await screen.findByLabelText<HTMLSelectElement>('특수기구의 부위')
+  expect(part.value).toBe('CHEST')
+  expect(screen.getByText(/저장한 규칙이 없습니다/)).toBeDefined()
+  fireEvent.change(part, { target: { value: 'BACK' } })
+  await waitFor(() => expect(screen.getByLabelText<HTMLSelectElement>('특수기구의 부위').value).toBe('BACK'))
+  expect(updates).toEqual([{ choice: 'BACK', version: 2 }])
+
+  await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: '특수기구의 부위 지우기' }).disabled).toBe(false))
+  fireEvent.click(screen.getByRole('button', { name: '특수기구의 부위 지우기' }))
+  expect(await screen.findByText(/정한 부위가 없습니다/)).toBeDefined()
+})
+
 test('계정 삭제는 되돌릴 수 없다고 알리고 확인한 뒤에만 보낸다', async () => {
   let deleted = false
   server.use(

@@ -4,6 +4,8 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
+import type { ExerciseItemBodyPart } from './exerciseItemBodyPart';
+import type { ExerciseItemTitlePart } from './exerciseItemTitlePart';
 import type { SetItem } from './setItem';
 
 export interface ExerciseItem {
@@ -11,5 +13,9 @@ export interface ExerciseItem {
   name: string;
   /** @nullable */
   standardName: string | null;
+  /** @nullable */
+  bodyPart: ExerciseItemBodyPart;
+  /** @nullable */
+  titlePart: ExerciseItemTitlePart;
   sets: SetItem[];
 }
