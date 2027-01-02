@@ -4,10 +4,12 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
+import type { ImportItemKind } from './importItemKind';
 import type { ImportItemStatus } from './importItemStatus';
 
 export interface ImportItem {
   importId: number;
+  kind: ImportItemKind;
   status: ImportItemStatus;
   createdAt: string;
   changeCount: number;

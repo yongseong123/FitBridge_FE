@@ -9,6 +9,8 @@ import { server } from './server.ts'
 /** 앱 전체를 그 주소에서 연다. */
 export function renderApp(path = '/memo') {
   vi.stubGlobal('scrollTo', () => {})
+  // jsdom에는 화면 배치가 없어 이 함수도 없다.
+  Element.prototype.scrollIntoView ??= () => {}
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <MemoryRouter initialEntries={[path]}>

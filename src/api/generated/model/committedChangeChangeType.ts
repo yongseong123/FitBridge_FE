@@ -11,4 +11,5 @@ export type CommittedChangeChangeType = typeof CommittedChangeChangeType[keyof t
 export const CommittedChangeChangeType = {
   CREATED: 'CREATED',
   UPDATED: 'UPDATED',
+  DELETED: 'DELETED',
 } as const;

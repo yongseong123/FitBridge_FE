@@ -342,6 +342,7 @@ function compared(change: Partial<SessionChange>) {
             matchedSessionId: null,
             existingSessionIds: [],
             candidates: [],
+            deletedBefore: false,
             ...change,
           },
         ],
@@ -441,7 +442,7 @@ test('저장 응답을 받지 못하면 같은 번호로 다시 보내 두 번 �
 })
 
 test('고치려던 기록이 지워졌으면 알리고 다시 비교한다', async () => {
-  const candidate = { sessionId: 7, version: 3, sequence: 1 }
+  const candidate = { sessionId: 7, version: 3, sequence: 1, edited: false }
   compared({
     status: 'CHANGED',
     matchedSessionId: 7,
@@ -489,6 +490,7 @@ test('저장한 기록과 다르면 차이를 보여주고, 직접 고른 뒤에
         sessionId: 7,
         version: 3,
         sequence: 1,
+        edited: false,
         differences: [
           { exercise: '랫풀다운', type: 'SET_CHANGED', position: 1, before: '40kg 12회', after: '45kg 12회' },
           { exercise: '딥스', type: 'EXERCISE_MISSING', position: 2, before: '10회', after: null },
@@ -519,6 +521,56 @@ test('저장한 기록과 다르면 차이를 보여주고, 직접 고른 뒤에
   ])
 })
 
+test('직접 고친 기록이면 고른 뒤에 메모의 내용으로 바뀐다고 알린다', async () => {
+  compared({
+    status: 'CHANGED',
+    matchedSessionId: 7,
+    existingSessionIds: [7],
+    candidates: [
+      {
+        sessionId: 7,
+        version: 3,
+        sequence: 1,
+        edited: true,
+        differences: [{ exercise: '랫풀다운', type: 'SET_CHANGED', position: 1, before: '50kg 12회', after: '45kg 12회' }],
+      },
+    ],
+  })
+  await showResult()
+
+  expect(await screen.findByText(/직접 고친 기록입니다/)).toBeDefined()
+  expect(screen.getByRole<HTMLInputElement>('radio', { name: '저장하지 않기' }).checked).toBe(true)
+})
+
+test('같은 날 다른 기록이 있어도 전에 지운 기록일 수 있다고 알린다', async () => {
+  compared({
+    status: 'CONFLICT',
+    existingSessionIds: [7],
+    candidates: [{ sessionId: 7, version: 3, sequence: 1, edited: false, differences: [] }],
+    deletedBefore: true,
+  })
+  await showResult()
+
+  expect(await screen.findByText(/전에 이 날짜의 기록을 지웠습니다/)).toBeDefined()
+  expect(screen.getByRole<HTMLInputElement>('radio', { name: '저장하지 않기' }).checked).toBe(true)
+})
+
+test('전에 지운 날짜의 기록은 알리고, 직접 고른 뒤에만 다시 저장한다', async () => {
+  compared({ deletedBefore: true })
+  const commits = acceptCommit()
+  await showResult()
+
+  expect(await screen.findByText(/전에 이 날짜의 기록을 지웠습니다/)).toBeDefined()
+  const choice = screen.getByRole<HTMLInputElement>('checkbox', { name: /2025년 12월 23일/ })
+  expect(choice.checked).toBe(false)
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: '저장할 기록을 골라 주세요' }).disabled).toBe(true)
+
+  fireEvent.click(choice)
+  await save()
+  await waitFor(() => expect(commits).toHaveLength(1))
+  expect(commits[0].decisions[0].action).toBe('CREATE')
+})
+
 test('저장된 기록에 메모에 없는 종목만 더 있으면 고칠 것이 없다고 본다', async () => {
   compared({
     status: 'CHANGED',
@@ -529,6 +581,7 @@ test('저장된 기록에 메모에 없는 종목만 더 있으면 고칠 것이
         sessionId: 7,
         version: 3,
         sequence: 1,
+        edited: false,
         differences: [{ exercise: '딥스', type: 'EXERCISE_MISSING', position: 2, before: '10회', after: null }],
       },
     ],
@@ -546,7 +599,7 @@ test('답하지 않은 질문이 있는 날짜는 저장할 수 없다고 알린
       HttpResponse.json({
         ...response(false),
         changes: [
-          { sessionKey: 'memo-1:1', status: 'NEW', matchedSessionId: null, existingSessionIds: [], candidates: [] },
+          { sessionKey: 'memo-1:1', status: 'NEW', matchedSessionId: null, existingSessionIds: [], candidates: [], deletedBefore: false },
         ],
       }),
     ),

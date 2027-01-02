@@ -14,4 +14,5 @@ export interface SessionChange {
   matchedSessionId: number | null;
   existingSessionIds: number[];
   candidates: Candidate[];
+  deletedBefore: boolean;
 }

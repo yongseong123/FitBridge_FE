@@ -5,10 +5,12 @@
  * OpenAPI spec version: v0
  */
 import type { ImportedChange } from './importedChange';
+import type { ImportResponseKind } from './importResponseKind';
 import type { ImportResponseStatus } from './importResponseStatus';
 
 export interface ImportResponse {
   importId: number;
+  kind: ImportResponseKind;
   status: ImportResponseStatus;
   createdAt: string;
   undoable: boolean;

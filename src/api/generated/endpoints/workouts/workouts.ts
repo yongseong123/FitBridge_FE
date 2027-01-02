@@ -5,23 +5,31 @@
  * OpenAPI spec version: v0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
+  DeleteWorkoutParams,
+  EditPreview,
+  EditRequest,
   ExportWorkoutsParams,
   GetWorkoutsParams,
+  UpdateWorkoutParams,
   WorkoutsResponse
 } from '../../model';
 
@@ -30,6 +38,26 @@ import { apiFetch } from '../../../client';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -47,7 +75,240 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getGetWorkoutsUrl = (params: GetWorkoutsParams,) => {
+export const getUpdateWorkoutUrl = (id: number,
+    params: UpdateWorkoutParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/workouts/${id}?${stringifiedParams}` : `/api/v1/workouts/${id}`
+}
+
+/**
+ * @summary 기록의 세트를 직접 고친다. 보내지 않은 종목은 지운다.
+ */
+export const updateWorkout = async (id: number,
+    editRequest: EditRequest,
+    params: UpdateWorkoutParams, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getUpdateWorkoutUrl(id,params),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(editRequest)
+  }
+);}
+
+
+
+
+
+export const getUpdateWorkoutMutationKey = () => ['updateWorkout'] as const;
+
+export const getUpdateWorkoutMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWorkout>>, TError,UpdateWorkoutMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateWorkout>>, TError,UpdateWorkoutMutationVariables, TContext> => {
+
+const mutationKey = getUpdateWorkoutMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateWorkout>>, UpdateWorkoutMutationVariables> = (props) => {
+          const {id,data,params} = props ?? {};
+
+          return  updateWorkout(id,data,params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateWorkoutMutationResult = NonNullable<Awaited<ReturnType<typeof updateWorkout>>>
+    export type UpdateWorkoutMutationBody = EditRequest
+    export type UpdateWorkoutMutationError = unknown
+    export type UpdateWorkoutMutationVariables = {id: number;data: EditRequest;params: UpdateWorkoutParams}
+
+    /** @summary 기록의 세트를 직접 고친다. 보내지 않은 종목은 지운다. */
+export const useUpdateWorkout = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWorkout>>, TError,UpdateWorkoutMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateWorkout>>,
+        TError,
+        UpdateWorkoutMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateWorkoutMutationOptions(options), queryClient);
+    }
+    export const getDeleteWorkoutUrl = (id: number,
+    params: DeleteWorkoutParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/workouts/${id}?${stringifiedParams}` : `/api/v1/workouts/${id}`
+}
+
+/**
+ * @summary 기록을 지운다. 이력에서 되돌릴 수 있다.
+ */
+export const deleteWorkout = async (id: number,
+    params: DeleteWorkoutParams, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getDeleteWorkoutUrl(id,params),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteWorkoutMutationKey = () => ['deleteWorkout'] as const;
+
+export const getDeleteWorkoutMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkout>>, TError,DeleteWorkoutMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteWorkout>>, TError,DeleteWorkoutMutationVariables, TContext> => {
+
+const mutationKey = getDeleteWorkoutMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteWorkout>>, DeleteWorkoutMutationVariables> = (props) => {
+          const {id,params} = props ?? {};
+
+          return  deleteWorkout(id,params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteWorkoutMutationResult = NonNullable<Awaited<ReturnType<typeof deleteWorkout>>>
+
+    export type DeleteWorkoutMutationError = unknown
+    export type DeleteWorkoutMutationVariables = {id: number;params: DeleteWorkoutParams}
+
+    /** @summary 기록을 지운다. 이력에서 되돌릴 수 있다. */
+export const useDeleteWorkout = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkout>>, TError,DeleteWorkoutMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteWorkout>>,
+        TError,
+        DeleteWorkoutMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteWorkoutMutationOptions(options), queryClient);
+    }
+    export const getPreviewWorkoutEditUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/workouts/${id}/preview`
+}
+
+/**
+ * @summary 기록을 고치면 합계가 어떻게 달라지는지 알려준다. 아무것도 저장하지 않는다.
+ */
+export const previewWorkoutEdit = async (id: number,
+    editRequest: EditRequest, options?: Parameters<typeof apiFetch>[1]): Promise<EditPreview> => {
+
+  return apiFetch<EditPreview>(getPreviewWorkoutEditUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(editRequest)
+  }
+);}
+
+
+
+
+
+export const getPreviewWorkoutEditMutationKey = () => ['previewWorkoutEdit'] as const;
+
+export const getPreviewWorkoutEditMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewWorkoutEdit>>, TError,PreviewWorkoutEditMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof previewWorkoutEdit>>, TError,PreviewWorkoutEditMutationVariables, TContext> => {
+
+const mutationKey = getPreviewWorkoutEditMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof previewWorkoutEdit>>, PreviewWorkoutEditMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  previewWorkoutEdit(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreviewWorkoutEditMutationResult = NonNullable<Awaited<ReturnType<typeof previewWorkoutEdit>>>
+    export type PreviewWorkoutEditMutationBody = EditRequest
+    export type PreviewWorkoutEditMutationError = unknown
+    export type PreviewWorkoutEditMutationVariables = {id: number;data: EditRequest}
+
+    /** @summary 기록을 고치면 합계가 어떻게 달라지는지 알려준다. 아무것도 저장하지 않는다. */
+export const usePreviewWorkoutEdit = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewWorkoutEdit>>, TError,PreviewWorkoutEditMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof previewWorkoutEdit>>,
+        TError,
+        PreviewWorkoutEditMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPreviewWorkoutEditMutationOptions(options), queryClient);
+    }
+    export const getGetWorkoutsUrl = (params: GetWorkoutsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {

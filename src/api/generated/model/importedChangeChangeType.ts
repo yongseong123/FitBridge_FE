@@ -11,4 +11,5 @@ export type ImportedChangeChangeType = typeof ImportedChangeChangeType[keyof typ
 export const ImportedChangeChangeType = {
   CREATED: 'CREATED',
   UPDATED: 'UPDATED',
+  DELETED: 'DELETED',
 } as const;

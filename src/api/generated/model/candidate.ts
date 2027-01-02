@@ -11,4 +11,5 @@ export interface Candidate {
   version: number;
   sequence: number;
   differences: SessionDifference[];
+  edited: boolean;
 }

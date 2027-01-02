@@ -1,7 +1,7 @@
 import type { SavedSetItem } from '../api/generated/model/index.ts'
 
 /** 세트 하나를 글로 적는다. 예: 60kg 10회 */
-function describeSet(set: SavedSetItem): string {
+export function describeSet(set: SavedSetItem): string {
   const parts = [
     set.warmup ? '워밍업' : null,
     set.weight === null ? null : `${set.weight.value}${set.weight.unit.toLowerCase()}`,

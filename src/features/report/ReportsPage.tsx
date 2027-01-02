@@ -27,7 +27,7 @@ import SavedWorkouts from './SavedWorkouts.tsx'
 type Period = 'week' | 'month'
 
 /** 저장한 기록의 주간·월간 통계. 보고 있는 기간은 주소에 남겨 새로고침하거나 뒤로 가도 그대로다. */
-export default function ReportsPage() {
+export default function ReportsPage({ onRecordsChanged }: { onRecordsChanged: () => void }) {
   const [params, setParams] = useSearchParams()
   const [metric, setMetric] = useState<Metric>('volumeKg')
   const period: Period = params.get('period') === 'month' ? 'month' : 'week'
@@ -105,7 +105,7 @@ export default function ReportsPage() {
           <Report report={report.data} period={period} metric={metric} onMetricChange={setMetric} />
         </div>
       )}
-      <SavedWorkouts key={start} from={start} to={end} />
+      <SavedWorkouts key={`${period}-${start}`} from={start} to={end} onRecordsChanged={onRecordsChanged} />
       <CsvExport key={`csv-${start}-${end}`} from={start} to={end} />
     </>
   )

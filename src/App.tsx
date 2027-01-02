@@ -61,7 +61,7 @@ function App() {
             path="reports"
             element={
               <RequireLogin hasMemo={hasMemo}>
-                <ReportsPage />
+                <ReportsPage onRecordsChanged={draft.compareAgain} />
               </RequireLogin>
             }
           />

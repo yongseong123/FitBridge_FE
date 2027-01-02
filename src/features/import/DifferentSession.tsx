@@ -39,6 +39,12 @@ export default function DifferentSession({ change, session, choice, onChoose }: 
               />
               {label}
             </label>
+            {value === 'create' && change.deletedBefore && (
+              <p className="pb-1 pl-8 text-sm">전에 이 날짜의 기록을 지웠습니다. 지운 기록이면 고르지 마세요.</p>
+            )}
+            {candidate?.edited && (
+              <p className="pb-1 pl-8 text-sm">직접 고친 기록입니다. 고르면 그 내용이 메모의 내용으로 바뀝니다.</p>
+            )}
             {candidate !== undefined && <Differences differences={candidate.differences} />}
           </div>
         ))}

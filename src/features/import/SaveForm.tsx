@@ -48,8 +48,8 @@ export default function SaveForm({ draft, result }: Props) {
     if (typeof choice === 'number' && !change.candidates.some((candidate) => candidate.sessionId === choice)) {
       return null
     }
-    // 새 기록은 처음부터 골라 두고, 저장한 기록을 바꾸는 것은 직접 고르게 한다.
-    return choice === undefined ? (change.status === 'NEW' ? 'create' : null) : choice
+    // 새 기록은 처음부터 골라 둔다. 저장한 기록을 바꾸거나 전에 지운 기록을 다시 저장하는 것은 직접 고르게 한다.
+    return choice === undefined ? (change.status === 'NEW' && !change.deletedBefore ? 'create' : null) : choice
   }
 
   function choose(change: SessionChange, choice: Choice) {
@@ -139,7 +139,14 @@ export default function SaveForm({ draft, result }: Props) {
                     checked={choiceOf(change) === 'create'}
                     onChange={(event) => choose(change, event.target.checked ? 'create' : null)}
                   />
-                  <SessionName session={session} />
+                  <span className="min-w-0">
+                    <SessionName session={session} />
+                    {change.deletedBefore && (
+                      <span className="block text-sm text-muted">
+                        전에 이 날짜의 기록을 지웠습니다. 다시 저장하려면 골라 주세요.
+                      </span>
+                    )}
+                  </span>
                 </label>
               </li>
             ))}
